@@ -1,0 +1,52 @@
+/* @name Midnight  @scheme dark */
+/* Deep blue-black night sky with a crisp cyan accent. */
+:root {
+  --ice-color-scheme: dark;
+
+  --ice-bg-window: #0b0f17;
+  --ice-bg-tabstrip: #0b0f17;
+  --ice-bg-toolbar: #10161f;
+  --ice-bg-popup: #141b27;
+  --ice-bg-palette: #141b27;
+  --ice-backdrop-dim: rgb(2 6 14 / 0.50);
+  --ice-bg-page: #090c13;
+  --ice-surface-1: #0e131d;
+  --ice-surface-2: #151c29;
+  --ice-surface-3: #1d2636;
+
+  --ice-fg: #e2e8f2;
+  --ice-fg-muted: #94a3b8;
+  --ice-fg-subtle: #68788f;
+  --ice-accent: #22d3ee;
+  --ice-accent-2: #6366f1;
+  --ice-accent-fg: #03232b;
+
+  --ice-danger: #fb7185;
+  --ice-success: #34d399;
+  --ice-warning: #fbbf24;
+  --ice-recording: #f43f5e;
+
+  --ice-tab-bg-active: #18202e;
+  --ice-tab-border-active: rgb(148 180 220 / 0.09);
+  --ice-tab-shadow-active: 0 1px 2px rgb(0 0 0 / 0.45), 0 0 0 1px var(--ice-tab-border-active);
+  --ice-border: rgb(148 180 220 / 0.09);
+  --ice-border-strong: rgb(148 180 220 / 0.18);
+
+  --ice-group-grey: #94a3b8;
+  --ice-group-blue: #60a5fa;
+  --ice-group-red: #fb7185;
+  --ice-group-yellow: #fde047;
+  --ice-group-green: #34d399;
+  --ice-group-pink: #f472b6;
+  --ice-group-purple: #a78bfa;
+  --ice-group-cyan: #22d3ee;
+  --ice-group-orange: #fb923c;
+
+  --ice-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45);
+  --ice-shadow-md: 0 4px 14px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.30);
+  --ice-shadow-lg: 0 18px 44px rgb(0 0 0 / 0.60), 0 3px 8px rgb(0 0 0 / 0.35);
+  --ice-bg-gradient:
+    radial-gradient(1000px 600px at 85% -15%, rgb(34 211 238 / 0.12), transparent 60%),
+    radial-gradient(1000px 640px at -10% 115%, rgb(99 102 241 / 0.13), transparent 62%);
+  --ice-grain-opacity: 0.035;
+}

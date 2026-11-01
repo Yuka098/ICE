@@ -1,0 +1,38 @@
+/* @name ICE Dark  @scheme dark */
+/* Default theme: neutral graphite with a soft violet accent.
+   Only base colors are set here; derived tokens (hovers, borders, focus ring,
+   accent-soft…) are computed from them in ui/shared/tokens.css. */
+:root {
+  --ice-color-scheme: dark;
+
+  --ice-bg-window: #18181b;
+  --ice-bg-tabstrip: #18181b;
+  --ice-bg-toolbar: #1f1f23;
+  --ice-bg-popup: #232328;
+  --ice-bg-palette: #232328;
+  --ice-backdrop-dim: rgb(0 0 0 / 0.38);
+  --ice-bg-page: #141416;
+  --ice-surface-1: #1c1c20;
+  --ice-surface-2: #242429;
+  --ice-surface-3: #2d2d33;
+
+  --ice-fg: #ececef;
+  --ice-fg-muted: #a1a1aa;
+  --ice-fg-subtle: #7b7b84;
+  --ice-accent: #a78bfa;
+  --ice-accent-2: #60a5fa;
+  --ice-accent-fg: #17122b;
+
+  --ice-danger: #f87171;
+  --ice-success: #4ade80;
+  --ice-warning: #fbbf24;
+  --ice-recording: #ef4444;
+
+  --ice-tab-bg-active: #2a2a30;
+  --ice-tab-shadow-active: 0 1px 2px rgb(0 0 0 / 0.30), 0 0 0 1px var(--ice-tab-border-active);
+
+  --ice-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.30);
+  --ice-shadow-md: 0 4px 12px rgb(0 0 0 / 0.28), 0 1px 3px rgb(0 0 0 / 0.20);
+  --ice-shadow-lg: 0 16px 40px rgb(0 0 0 / 0.40), 0 3px 8px rgb(0 0 0 / 0.24);
+  --ice-grain-opacity: 0;
+}

@@ -1,0 +1,57 @@
+/* @name Sakura  @scheme light */
+/* Cherry-blossom light theme: warm cream paper, blush surfaces, deep pink accent. */
+:root {
+  --ice-color-scheme: light;
+
+  --ice-bg-window: #f4e8e4;
+  --ice-bg-tabstrip: #f4e8e4;
+  --ice-bg-toolbar: #fbf4f1;
+  --ice-bg-popup: #fffbf9;
+  --ice-bg-palette: #fffbf9;
+  --ice-backdrop-dim: rgb(58 37 48 / 0.16);
+  --ice-bg-page: #fdf8f5;
+  --ice-surface-1: #fffdfb;
+  --ice-surface-2: #f8eee9;
+  --ice-surface-3: #f0e0da;
+
+  --ice-fg: #3a2430;
+  --ice-fg-muted: #775866;
+  --ice-fg-subtle: #93727f;
+  --ice-accent: #c2386b;
+  --ice-accent-2: #e8a0b4;
+  --ice-accent-fg: #ffffff;
+  --ice-accent-hover: #ab2c5b;
+
+  --ice-danger: #c62a3a;
+  --ice-success: #2f7d4f;
+  --ice-warning: #a8590d;
+  --ice-recording: #d92d4a;
+
+  --ice-tab-bg-active: #fffdfb;
+  --ice-tab-fg: color-mix(in srgb, var(--ice-fg) 74%, transparent);
+  --ice-tab-border-active: rgb(120 60 80 / 0.10);
+  --ice-tab-shadow-active: 0 1px 2px rgb(120 60 80 / 0.10), 0 0 0 1px var(--ice-tab-border-active);
+  --ice-urlbar-bg: rgb(120 60 80 / 0.06);
+  --ice-urlbar-bg-focus: #fffdfb;
+  --ice-border: rgb(120 60 80 / 0.11);
+  --ice-border-strong: rgb(120 60 80 / 0.20);
+  --ice-selection-bg: rgb(232 160 180 / 0.45);
+
+  --ice-group-grey: #7d6b73;
+  --ice-group-blue: #3b6fc4;
+  --ice-group-red: #c62a3a;
+  --ice-group-yellow: #b7860b;
+  --ice-group-green: #3d8a5a;
+  --ice-group-pink: #c2386b;
+  --ice-group-purple: #8b4bb8;
+  --ice-group-cyan: #1f8a99;
+  --ice-group-orange: #d0602a;
+
+  --ice-shadow-sm: 0 1px 2px rgb(120 60 80 / 0.08);
+  --ice-shadow-md: 0 4px 14px rgb(120 60 80 / 0.10), 0 1px 3px rgb(120 60 80 / 0.06);
+  --ice-shadow-lg: 0 18px 44px rgb(120 60 80 / 0.16), 0 3px 8px rgb(120 60 80 / 0.06);
+  --ice-bg-gradient:
+    radial-gradient(1000px 620px at 12% -15%, rgb(240 170 190 / 0.35), transparent 62%),
+    radial-gradient(900px 560px at 108% 112%, rgb(250 210 170 / 0.32), transparent 60%);
+  --ice-grain-opacity: 0.03;
+}

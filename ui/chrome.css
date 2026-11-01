@@ -1,0 +1,674 @@
+/* =============================================================================
+   ICE chrome — tab strip, toolbar, URL bar, find bar.
+   Public selectors for user.css (ARCHITECTURE §8): .ice-tabstrip, .ice-tab
+   ([active] [pinned] [loading] [audible] [muted] [crashed] [dragging] [closing]
+   [data-size=narrow|tiny] [data-icon-state]), .ice-toolbar, .ice-urlbar,
+   .ice-btn, .ice-findbar, :root[data-compact] [data-compact-shown].
+   Geometry/motion come from tokens.css; layout x/width of tabs is set by JS.
+   ========================================================================== */
+
+@property --ice-fade-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ice-fade-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+:root {
+  /* Movement multiplier: 0 under reduced motion (fades keep running). */
+  --c-k: var(--ice-anim-speed, 1);
+  --c-km: var(--c-k);
+  --c-tint: var(--ice-page-tint, 0);
+  --c-strip-bg: color-mix(in oklch, var(--ice-bg-tabstrip), var(--ice-page-tint-color, var(--ice-bg-tabstrip)) calc(var(--c-tint) * 100%));
+  --c-toolbar-bg: color-mix(in oklch, var(--ice-bg-toolbar), var(--ice-page-tint-color, var(--ice-bg-toolbar)) calc(var(--c-tint) * 100%));
+  --c-tab-active-bg: color-mix(in oklch, var(--ice-tab-bg-active), var(--ice-page-tint-color, var(--ice-tab-bg-active)) calc(var(--c-tint) * 55%));
+  --c-findbar-h: 40px;
+  --c-accent-t: calc(300ms * var(--c-k));
+}
+:root[data-density="compact"] { --c-findbar-h: 36px; }
+:root[data-reduce-motion="true"] { --c-km: 0; }
+@media (prefers-reduced-motion: reduce) { :root { --c-km: 0; } }
+
+/* Contrast guard set by accent.js when a page tint would make the theme text unreadable. */
+:root[data-page-fg="dark"] .ice-chrome {
+  --ice-fg: #16161a; --ice-fg-muted: #45454e; --ice-fg-subtle: #5d5d66;
+  --ice-tab-fg: rgb(22 22 26 / 0.72); --ice-tab-fg-active: #16161a; --ice-urlbar-fg: #16161a;
+  --ice-surface-hover: rgb(0 0 0 / 0.07); --ice-tab-bg-hover: rgb(0 0 0 / 0.07); --ice-border: rgb(0 0 0 / 0.1);
+}
+:root[data-page-fg="light"] .ice-chrome {
+  --ice-fg: #f4f4f6; --ice-fg-muted: #c4c4cc; --ice-fg-subtle: #a6a6ae;
+  --ice-tab-fg: rgb(244 244 246 / 0.74); --ice-tab-fg-active: #f4f4f6; --ice-urlbar-fg: #f4f4f6;
+  --ice-surface-hover: rgb(255 255 255 / 0.08); --ice-tab-bg-hover: rgb(255 255 255 / 0.08); --ice-border: rgb(255 255 255 / 0.1);
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body {
+  background: var(--c-strip-bg);
+  color: var(--ice-fg);
+  transition: background-color var(--c-accent-t) ease-in-out;
+}
+
+/* ---- Frame ------------------------------------------------------------------- */
+.ice-chrome {
+  position: fixed;
+  inset: 0 0 auto 0;
+  display: flex;
+  flex-direction: column;
+  contain: layout style;
+}
+
+/* Compact mode: chrome floats over the page and slides in from the top (§3.7). */
+:root[data-compact="true"] .ice-chrome {
+  translate: 0 -100%;
+  transition: translate calc(150ms * var(--c-km)) var(--ice-ease-in-out, ease-in-out),
+              opacity calc(100ms * var(--c-k)) ease-in-out;
+  will-change: translate;
+}
+:root[data-compact="true"][data-compact-shown="true"] .ice-chrome {
+  translate: 0 0;
+  transition: translate calc(250ms * var(--c-km)) var(--ice-ease-spring-soft, var(--ice-ease-emphasized)),
+              opacity calc(100ms * var(--c-k)) ease-in-out;
+}
+:root[data-compact="true"][data-reduce-motion="true"]:not([data-compact-shown="true"]) .ice-chrome { opacity: 0; }
+/* Hot strip affordance (only the top 4px are visible while hidden). */
+:root[data-compact="true"]:not([data-compact-shown="true"]) body::before {
+  content: "";
+  position: fixed;
+  top: 1px; left: 50%;
+  width: 44px; height: 2px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: var(--ice-border-strong);
+}
+
+/* ---- Tab strip ------------------------------------------------------------------ */
+.ice-tabstrip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: var(--ice-tabstrip-height);
+  padding-inline: var(--ice-tabstrip-padding) calc(var(--ice-tabstrip-padding) + 2px);
+  background: var(--c-strip-bg);
+  -webkit-app-region: drag;
+  transition: background-color var(--c-accent-t) ease-in-out;
+}
+
+.ice-tabs-pinned,
+.ice-tabs-scroll {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  width: 0;
+}
+.ice-tabs-scroll {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--ice-fade-l), #000 calc(100% - var(--ice-fade-r)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--ice-fade-l), #000 calc(100% - var(--ice-fade-r)), transparent);
+  transition: --ice-fade-l calc(150ms * var(--c-k)) ease-out, --ice-fade-r calc(150ms * var(--c-k)) ease-out;
+}
+.ice-tabs-scroll::-webkit-scrollbar { display: none; }
+.ice-tabs-scroll[data-fade-l] { --ice-fade-l: 24px; }
+.ice-tabs-scroll[data-fade-r] { --ice-fade-r: 24px; }
+.ice-tabs-track {
+  position: relative;
+  height: 100%;
+  width: 0;
+}
+
+/* ---- Tab ------------------------------------------------------------------------ */
+.ice-tab {
+  position: absolute;
+  top: calc((var(--ice-tabstrip-height) - var(--ice-tab-height)) / 2);
+  left: 0;
+  width: 0;
+  height: var(--ice-tab-height);
+  border-radius: var(--ice-tab-radius);
+  color: var(--ice-tab-fg);
+  font-size: var(--ice-font-size-tab);
+  line-height: 1;
+  letter-spacing: 0.005em;
+  -webkit-app-region: no-drag;
+  contain: layout style;
+  will-change: translate;
+  transition-property: color;
+  outline-offset: -2px;
+}
+.ice-tab:focus-visible { outline: 2px solid var(--ice-focus-ring); border-radius: var(--ice-tab-radius); }
+
+.ice-tab-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ice-tab-bg);
+  transition:
+    background-color var(--ice-dur-micro) ease-out,
+    box-shadow var(--ice-dur-fast) ease-out,
+    opacity calc(120ms * var(--c-k)) ease-out,
+    scale var(--ice-dur-fast) var(--ice-ease-standard);
+}
+.ice-tab:hover .ice-tab-bg { background: var(--ice-tab-bg-hover); }
+.ice-tab[active] { color: var(--ice-tab-fg-active); z-index: 1; }
+:root:not([data-indicator="underline"]) .ice-tab[active] .ice-tab-bg {
+  background: var(--c-tab-active-bg);
+  box-shadow: var(--ice-tab-shadow-active);
+  transition:
+    background-color var(--c-accent-t) ease-in-out,
+    box-shadow var(--ice-dur-fast) ease-out,
+    opacity calc(120ms * var(--c-k)) ease-out,
+    scale var(--ice-dur-fast) var(--ice-ease-standard);
+}
+:root[data-indicator="underline"] .ice-tab[active] .ice-tab-bg { background: var(--ice-tab-bg-hover); }
+:root[data-indicator="underline"] .ice-tabs-pinned .ice-tab[active]::after {
+  content: "";
+  position: absolute;
+  left: 8px; right: 8px; bottom: 1px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ice-tab-indicator, var(--ice-accent));
+}
+
+/* Press feedback (Zen: scale .98) — not while pressing the inner buttons. */
+.ice-tab:active:not([dragging]):not(:has(.ice-btn:active)) > * { scale: var(--ice-tab-press-scale); }
+
+/* Drag lift. */
+.ice-tab[dragging] { z-index: 5; color: var(--ice-tab-fg-active); }
+.ice-tab[dragging] > * { scale: 1.02; }
+.ice-tab[dragging] .ice-tab-bg {
+  background: var(--c-tab-active-bg);
+  box-shadow: var(--ice-shadow-md), var(--ice-tab-shadow-active);
+}
+
+.ice-tab-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding-inline: var(--ice-tab-padding-inline) 6px;
+  transition:
+    opacity var(--ice-dur-fade) ease-out,
+    translate calc(120ms * var(--c-km)) var(--ice-ease-standard),
+    scale var(--ice-dur-fast) var(--ice-ease-standard);
+}
+.ice-tab-opening .ice-tab-content { opacity: 0; translate: 0 4px; transition: none; }
+.ice-tab[closing] { pointer-events: none; z-index: 0; }
+.ice-tab[closing] .ice-tab-content { opacity: 0; transition: opacity calc(90ms * var(--c-k)) var(--ice-ease-exit); }
+.ice-tab[closing] .ice-tab-bg { opacity: 0; box-shadow: none; }
+
+/* Favicon slot: favicon / fallback / spinner crossfade (150ms). */
+.ice-tab-icon {
+  position: relative;
+  flex: none;
+  width: var(--ice-tab-favicon-size);
+  height: var(--ice-tab-favicon-size);
+}
+.ice-tab-icon > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity calc(150ms * var(--c-k)) ease-out;
+}
+.ice-tab-favicon { border-radius: 3px; object-fit: contain; }
+.ice-tab-fallback { display: grid; place-items: center; color: var(--ice-fg-muted); }
+.ice-tab-fallback > svg { width: 16px; height: 16px; }
+.ice-tab[active] .ice-tab-fallback { color: var(--ice-fg); }
+.ice-tab[data-icon-state="favicon"] .ice-tab-favicon[data-ok],
+.ice-tab[data-icon-state="fallback"] .ice-tab-fallback,
+.ice-tab[data-icon-state="crashed"] .ice-tab-fallback,
+.ice-tab[data-icon-state="loading"] .ice-tab-spinner,
+.ice-tab[data-icon-state="waiting"] .ice-tab-spinner { opacity: 1; }
+.ice-tab[crashed] .ice-tab-fallback { color: var(--ice-danger); }
+.ice-tab[crashed] .ice-tab-title { color: var(--ice-fg-muted); }
+
+.ice-tab-spinner {
+  fill: none;
+  stroke: var(--ice-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 29.45 39.27; /* 270° of r=6.25 */
+  transform-origin: 50% 50%;
+  animation: ice-tab-spin 800ms linear infinite;
+}
+.ice-tab[data-icon-state="waiting"] .ice-tab-spinner {
+  stroke: var(--ice-fg-muted);
+  animation-duration: 1.2s;
+  animation-direction: reverse;
+}
+.ice-tab:not([loading]) .ice-tab-spinner,
+:root[data-hide-throbber="true"] .ice-tab-spinner { animation: none; }
+@keyframes ice-tab-spin { to { rotate: 360deg; } }
+
+.ice-tab-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-block: 2px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--ice-tab-title-fade, 16px)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--ice-tab-title-fade, 16px)), transparent);
+}
+
+/* Inner buttons (audio, close). */
+.ice-tab .ice-btn {
+  width: var(--ice-tab-close-size, 20px);
+  height: var(--ice-tab-close-size, 20px);
+  margin-inline-start: -4px;
+  border-radius: var(--ice-radius-sm);
+  color: inherit;
+}
+.ice-tab .ice-btn > svg { width: 14px; height: 14px; }
+.ice-tab .ice-btn:hover { --_bg: var(--ice-tab-close-bg-hover); color: var(--ice-tab-fg-active); }
+.ice-tab-close {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity calc(100ms * var(--c-k)) ease-out,
+    background-color var(--ice-dur-micro) ease-out,
+    scale var(--ice-dur-fast) var(--ice-ease-standard);
+}
+:root[data-close-button="always"] .ice-tab-close,
+:root[data-close-button="hover"] .ice-tab:is(:hover, [active]) .ice-tab-close,
+:root[data-close-button="active"] .ice-tab[active] .ice-tab-close,
+:root:not([data-close-button]) .ice-tab:is(:hover, [active]) .ice-tab-close {
+  opacity: 1;
+  pointer-events: auto;
+}
+.ice-tab:not([active]):is([data-size="narrow"], [data-size="tiny"]) .ice-tab-close,
+.ice-tab[pinned] .ice-tab-close { display: none; }
+.ice-tab-audio { color: var(--ice-fg-muted); }
+.ice-tab[muted] .ice-tab-audio { color: var(--ice-fg-subtle); }
+
+/* Narrow tabs: centered icon only; the audio button replaces the favicon. */
+.ice-tab[data-size="tiny"] .ice-tab-title { display: none; }
+.ice-tab[data-size="tiny"] .ice-tab-content,
+.ice-tab[pinned] .ice-tab-content { justify-content: center; padding-inline: 0; }
+.ice-tab[data-size="tiny"]:is([audible], [muted]) .ice-tab-icon { display: none; }
+.ice-tab[data-size="tiny"] .ice-btn { margin: 0; }
+
+/* Pinned: icon only; audio becomes a small corner badge. */
+.ice-tab[pinned] .ice-tab-title { display: none; }
+.ice-tab[pinned] .ice-tab-audio {
+  position: absolute;
+  top: 1px; right: 1px;
+  width: 16px; height: 16px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--c-strip-bg);
+  box-shadow: 0 0 0 1px var(--ice-border);
+}
+.ice-tab[pinned] .ice-tab-audio > svg { width: 10px; height: 10px; }
+
+/* Pinned group: faint fill + a hairline divider before the regular tabs. */
+.ice-tabs-pinned .ice-tab:not([active]):not(:hover) .ice-tab-bg { background: color-mix(in srgb, var(--ice-fg) 4%, transparent); }
+.ice-tabs-pinned:has(.ice-tab:not([closing]))::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  width: 1px;
+  height: 18px;
+  translate: 0 -50%;
+  background: var(--ice-border-strong);
+}
+
+/* Sliding underline indicator (data-indicator=underline), positioned by JS. */
+.ice-tab-indicator {
+  position: absolute;
+  left: 0;
+  top: calc(50% + var(--ice-tab-height) / 2 - 3px);
+  width: 100px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ice-tab-indicator, var(--ice-accent));
+  transform-origin: 0 50%;
+  scale: 0 1;
+  opacity: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity var(--ice-dur-fade) ease-out;
+}
+.ice-tab-indicator[visible] { opacity: 1; }
+
+/* New tab "+" and the free drag area. */
+.ice-newtab-btn {
+  margin-inline-start: 2px;
+  width: var(--ice-tab-height);
+  height: var(--ice-tab-height);
+  border-radius: var(--ice-tab-radius);
+}
+.ice-drag-space { flex: 1 1 24px; min-width: 24px; align-self: stretch; }
+
+/* Window controls (CSD). */
+.ice-wc {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  -webkit-app-region: no-drag;
+}
+.ice-wc-left { margin-inline-end: 8px; }
+.ice-wc-right { margin-inline-start: 4px; }
+.ice-wc-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--ice-radius-full);
+  color: var(--ice-fg-muted);
+  --_bg: color-mix(in srgb, var(--ice-fg) 5%, transparent);
+}
+.ice-wc-btn > svg { width: 14px; height: 14px; }
+.ice-wc-btn:hover { --_bg: color-mix(in srgb, var(--ice-fg) 12%, transparent); }
+.ice-wc-close:hover { --_bg: var(--ice-danger); color: #fff; }
+.ice-wc-close:active { --_bg: color-mix(in srgb, var(--ice-danger), black 12%); }
+
+/* ---- Toolbar ---------------------------------------------------------------------- */
+.ice-toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  height: var(--ice-toolbar-height);
+  padding-inline: 6px;
+  background: var(--c-toolbar-bg);
+  box-shadow: inset 0 1px 0 var(--ice-border), inset 0 -1px 0 var(--ice-border);
+  transition: background-color var(--c-accent-t) ease-in-out;
+}
+.ice-toolbar > .ice-btn > svg,
+.ice-toolbar-end .ice-btn > svg { width: 17px; height: 17px; }
+
+.ice-reload-btn { position: relative; }
+.ice-morph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity var(--ice-dur-fast) ease-out,
+    rotate calc(240ms * var(--c-km)) var(--ice-ease-emphasized),
+    scale calc(240ms * var(--c-km)) var(--ice-ease-emphasized);
+}
+.ice-morph > svg { width: 17px; height: 17px; }
+.ice-morph-stop { opacity: 0; rotate: -90deg; scale: 0.6; }
+.ice-reload-btn[data-loading] .ice-morph-reload { opacity: 0; rotate: 90deg; scale: 0.6; }
+.ice-reload-btn[data-loading] .ice-morph-stop { opacity: 1; rotate: 0deg; scale: 1; }
+
+/* ---- URL bar ------------------------------------------------------------------------ */
+.ice-urlbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 140px;
+  height: var(--ice-urlbar-height);
+  margin-inline: 6px;
+  padding-inline: 3px 4px;
+  border-radius: var(--ice-urlbar-radius);
+  background: var(--ice-urlbar-bg);
+  color: var(--ice-urlbar-fg);
+  -webkit-app-region: no-drag;
+  transition:
+    background-color var(--ice-dur-micro) ease-out,
+    box-shadow var(--ice-dur-fast) ease-out,
+    border-radius var(--ice-dur-micro) ease-out;
+}
+.ice-urlbar:hover:not([data-focused]) { background: color-mix(in srgb, var(--ice-urlbar-bg), var(--ice-fg) 4%); }
+.ice-urlbar[data-focused] {
+  background: var(--ice-urlbar-bg-focus);
+  box-shadow: 0 0 0 1px var(--ice-focus-ring), var(--ice-shadow-sm);
+}
+/* Attached to the suggestion popup below: square bottom edge, neutral ring. */
+.ice-urlbar[data-focused][data-open] {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  box-shadow: 0 0 0 1px var(--ice-border-strong);
+  transition: none;
+}
+
+.ice-urlbar-security {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--ice-fg-muted);
+  transition: color var(--ice-dur-micro) ease-out, background-color var(--ice-dur-micro) ease-out;
+}
+.ice-urlbar-security:hover { background: var(--ice-surface-hover); }
+.ice-urlbar-security > svg { width: 15px; height: 15px; }
+.ice-urlbar-security[data-secure="http"] { color: var(--ice-warning); }
+.ice-urlbar-security[data-secure="internal"] { color: var(--ice-accent-text, var(--ice-accent)); }
+.ice-urlbar-security[data-pending]::after {
+  content: "";
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--ice-accent);
+  box-shadow: 0 0 0 2px var(--ice-urlbar-bg-focus);
+  animation: ice-pulse 1.6s ease-in-out infinite;
+}
+@keyframes ice-pulse { 50% { scale: 0.7; opacity: 0.6; } }
+
+.ice-urlbar-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+.ice-urlbar-input,
+.ice-urlbar-display {
+  position: absolute;
+  inset: 0;
+  padding-inline: 5px 8px;
+  font-size: 13.5px;
+  letter-spacing: 0.002em;
+}
+.ice-urlbar-input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ice-urlbar-fg);
+  caret-color: var(--ice-accent);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ice-urlbar-input::placeholder { color: var(--ice-fg-subtle); opacity: 1; }
+.ice-urlbar-input:focus-visible { outline: none; }
+.ice-urlbar-display {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+}
+.ice-urlbar:not([data-focused]):not([data-editing]):not([data-empty]) .ice-urlbar-input { color: transparent; }
+.ice-urlbar:is([data-focused], [data-editing], [data-empty]) .ice-urlbar-display { visibility: hidden; }
+.ice-url-host { color: var(--ice-urlbar-fg); }
+.ice-url-sub { color: var(--ice-fg-muted); }
+.ice-url-dim { color: var(--ice-fg-subtle); }
+
+.ice-urlbar-action { width: 28px; height: 28px; border-radius: 7px; }
+.ice-urlbar-action > span { display: grid; place-items: center; }
+.ice-urlbar-action svg { width: 15px; height: 15px; }
+.ice-urlbar-star { position: relative; }
+.ice-urlbar-star > span { position: absolute; inset: 0; transition: opacity var(--ice-dur-fast) ease-out; }
+.ice-star-on { opacity: 0; color: var(--ice-accent); }
+.ice-urlbar-star[data-on] .ice-star-on { opacity: 1; }
+.ice-urlbar-star[data-on] .ice-star-off { opacity: 0; }
+.ice-urlbar-star:not([data-on]):not(:hover) { color: var(--ice-fg-subtle); }
+.ice-urlbar:not(:hover):not([data-focused]) .ice-urlbar-star:not([data-on]) { opacity: 0; }
+.ice-pop { animation: ice-pop calc(260ms * var(--c-km)) var(--ice-ease-back); }
+@keyframes ice-pop { 40% { scale: 1.28; } }
+
+.ice-urlbar-chip {
+  width: auto;
+  height: 22px;
+  margin-inline: 2px;
+  padding-inline: 7px;
+  border-radius: 6px;
+  --_bg: var(--ice-accent-soft);
+  color: var(--ice-accent-text, var(--ice-accent));
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.ice-urlbar-chip:hover { --_bg: color-mix(in srgb, var(--ice-accent) 26%, transparent); color: var(--ice-accent-text, var(--ice-accent)); }
+
+/* Load progress: a hairline along the bottom of the URL bar. */
+.ice-progress {
+  position: absolute;
+  left: 12px; right: 12px; bottom: 0;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(240ms * var(--c-k)) ease-out calc(180ms * var(--c-k));
+}
+.ice-progress[active] { opacity: 1; transition-delay: 0s; }
+.ice-progress-bar {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--ice-page-accent, var(--ice-accent)) 40%);
+  transform-origin: 0 50%;
+  scale: 0 1;
+  transition: scale calc(400ms * var(--c-km)) var(--ice-ease-standard);
+}
+.ice-urlbar[data-focused] .ice-progress { opacity: 0; }
+
+/* ---- Toolbar end: toasts, downloads, menu ----------------------------------------------- */
+.ice-toolbar-end {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.ice-toast-host {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  pointer-events: none;
+  z-index: 10;
+}
+.ice-toast {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding-inline: 9px 12px;
+  border-radius: var(--ice-radius-full);
+  background: var(--ice-fg);
+  color: var(--ice-bg-toolbar);
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  box-shadow: var(--ice-shadow-md);
+  transform-origin: 100% 50%;
+}
+.ice-toast-icon { display: grid; place-items: center; opacity: 0.8; }
+.ice-toast-icon > svg { width: 14px; height: 14px; }
+.ice-toast[data-kind="error"] { background: var(--ice-danger); color: #fff; }
+
+.ice-downloads-btn { position: relative; }
+.ice-downloads-btn > span { display: grid; place-items: center; }
+.ice-downloads-btn > span > svg { width: 16px; height: 16px; }
+.ice-toolbar-end .ice-downloads-btn > .ice-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+  fill: none;
+  stroke-width: 2;
+  opacity: 0;
+  transition: opacity var(--ice-dur-fade) ease-out;
+  pointer-events: none;
+}
+.ice-ring-track { stroke: var(--ice-border-strong); }
+.ice-ring-value {
+  stroke: var(--ice-accent);
+  stroke-linecap: round;
+  stroke-dasharray: 81.68;
+  stroke-dashoffset: 81.68;
+  transition: stroke-dashoffset calc(300ms * var(--c-km)) var(--ice-ease-standard);
+}
+.ice-downloads-btn:is([data-state="progress"], [data-state="indeterminate"]) .ice-ring { opacity: 1; }
+.ice-downloads-btn:is([data-state="progress"], [data-state="indeterminate"]) > span { scale: 0.78; color: var(--ice-accent); }
+.ice-downloads-btn > span { transition: scale var(--ice-dur-fast) var(--ice-ease-standard); }
+.ice-downloads-btn[data-state="indeterminate"] .ice-ring { animation: ice-tab-spin 1.1s linear infinite; }
+
+/* ---- Find bar -------------------------------------------------------------------------- */
+.ice-findbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  height: var(--c-findbar-h);
+  padding-inline: 8px;
+  background: var(--c-toolbar-bg);
+  box-shadow: inset 0 -1px 0 var(--ice-border);
+  transition: background-color var(--c-accent-t) ease-in-out;
+}
+.ice-findbar-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(440px, 55%);
+  height: calc(var(--c-findbar-h) - 10px);
+  margin-inline-end: 6px;
+  padding-inline: 9px 8px;
+  border-radius: var(--ice-radius-md);
+  background: var(--ice-urlbar-bg);
+  transition: box-shadow var(--ice-dur-fast) ease-out, background-color var(--ice-dur-micro) ease-out;
+}
+.ice-findbar-field:focus-within { background: var(--ice-urlbar-bg-focus); box-shadow: 0 0 0 1px var(--ice-focus-ring); }
+.ice-findbar[data-nomatch] .ice-findbar-field { box-shadow: 0 0 0 1px var(--ice-danger); background: var(--ice-danger-soft); }
+.ice-findbar-icon { display: grid; place-items: center; color: var(--ice-fg-subtle); }
+.ice-findbar-icon > svg { width: 14px; height: 14px; }
+.ice-findbar-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ice-findbar-input::placeholder { color: var(--ice-fg-subtle); }
+.ice-findbar-count {
+  flex: none;
+  color: var(--ice-fg-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ice-findbar .ice-btn { width: 28px; height: 28px; }
+.ice-find-case { font-size: 12px; font-weight: 650; letter-spacing: -0.02em; }
+.ice-findbar [data-flip] > svg { rotate: 180deg; }
+.ice-findbar-sep { width: 1px; height: 16px; margin-inline: 4px; background: var(--ice-border-strong); }
+.ice-findbar #find-close { margin-inline-start: auto; }
+
+/* ---- Window state --------------------------------------------------------------------- */
+:root[data-window-focused="false"] .ice-tab:not([active]),
+:root[data-window-focused="false"] .ice-wc-btn,
+:root[data-window-focused="false"] .ice-toolbar > .ice-btn { color: var(--ice-fg-subtle); }

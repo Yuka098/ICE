@@ -1,0 +1,49 @@
+/* @name Frost  @scheme dark */
+/* Cool arctic slate with glacier-blue accents (Nord-inspired). */
+:root {
+  --ice-color-scheme: dark;
+
+  --ice-bg-window: #2a2f3a;
+  --ice-bg-tabstrip: #2a2f3a;
+  --ice-bg-toolbar: #303643;
+  --ice-bg-popup: #343a48;
+  --ice-bg-palette: #343a48;
+  --ice-backdrop-dim: rgb(20 24 32 / 0.40);
+  --ice-bg-page: #282d37;
+  --ice-surface-1: #2e3440;
+  --ice-surface-2: #3a414f;
+  --ice-surface-3: #444c5c;
+
+  --ice-fg: #eceff4;
+  --ice-fg-muted: #b8c0cf;
+  --ice-fg-subtle: #909aad;
+  --ice-accent: #88c0d0;
+  --ice-accent-2: #5e81ac;
+  --ice-accent-fg: #1c2530;
+
+  --ice-danger: #e3858d;
+  --ice-success: #a3be8c;
+  --ice-warning: #ebcb8b;
+  --ice-recording: #d8606b;
+
+  --ice-tab-bg-active: #3b4252;
+  --ice-tab-shadow-active: 0 1px 2px rgb(12 16 24 / 0.30), 0 0 0 1px var(--ice-tab-border-active);
+
+  --ice-group-grey: #a0a9b9;
+  --ice-group-blue: #81a1c1;
+  --ice-group-red: #d57780;
+  --ice-group-yellow: #ebcb8b;
+  --ice-group-green: #a3be8c;
+  --ice-group-pink: #d99bbd;
+  --ice-group-purple: #b48ead;
+  --ice-group-cyan: #8fbcbb;
+  --ice-group-orange: #d08770;
+
+  --ice-shadow-sm: 0 1px 2px rgb(12 16 24 / 0.28);
+  --ice-shadow-md: 0 4px 14px rgb(12 16 24 / 0.30), 0 1px 3px rgb(12 16 24 / 0.20);
+  --ice-shadow-lg: 0 18px 44px rgb(12 16 24 / 0.42), 0 3px 8px rgb(12 16 24 / 0.24);
+  --ice-bg-gradient:
+    radial-gradient(1100px 620px at 10% -15%, rgb(136 192 208 / 0.12), transparent 62%),
+    radial-gradient(900px 560px at 110% 115%, rgb(94 129 172 / 0.16), transparent 60%);
+  --ice-grain-opacity: 0;
+}

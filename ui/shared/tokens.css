@@ -1,0 +1,260 @@
+/* =============================================================================
+   ICE design tokens — the PUBLIC THEMING API.
+   -----------------------------------------------------------------------------
+   Every variable here may be overridden by:
+     1. a theme   (themes/*.css or ~/.config/ice/themes/*.css — colors only)
+     2. user.css  (~/.config/ice/user.css — anything)
+   Defaults below are the "ICE Dark" look (neutral graphite, soft violet).
+   Names are stable and versioned; see docs/ANALYSIS.md §4.
+
+   Load order in every document (ARCHITECTURE §8):
+     tokens.css → base.css → ice://theme/current.css → page css → user.css
+   bridge.js writes on <html>: data-density, data-reduce-motion,
+   data-indicator, data-close-button, data-compact, data-window-controls and the
+   inline vars --ice-anim-speed, --ice-font-ui, --ice-tab-max/min-width,
+   --ice-content-inset.
+   ========================================================================== */
+
+:root {
+  /* ---- Color scheme ------------------------------------------------------
+     Themes set this to `light` or `dark`; base.css maps it to color-scheme
+     so native controls, scrollbars and form widgets match. */
+  --ice-color-scheme: dark;
+
+  /* HOW COLORS WORK
+     A theme normally sets only the BASE colors (marked "base"). Everything
+     marked "derived" is computed from them with color-mix(), so changing
+     --ice-accent or --ice-fg re-tints hovers, borders, focus rings, etc.
+     Any derived token may still be overridden explicitly. */
+
+  /* ---- Surfaces ----------------------------------------------------------
+     window       (base) outermost background, behind tab strip & page card
+     tabstrip     (base) the tab row
+     toolbar      (base) nav buttons + urlbar row
+     content-frame(base) frame around the page when content inset > 0
+     popup        (base) menus, suggestion dropdowns, tooltips — OPAQUE
+     palette      (base) floating command palette panel — OPAQUE
+     backdrop-dim (base) scrim behind the palette / dialogs
+     page         (base) body of internal pages (ice://settings …)
+     surface-1..3 (base) layered fills: cards/sidebar → inputs → pressed
+     surface-hover/active (derived) translucent hover/press overlays */
+  --ice-bg-window: #18181b;
+  --ice-bg-tabstrip: #18181b;
+  --ice-bg-toolbar: #1f1f23;
+  --ice-bg-content-frame: var(--ice-bg-window);
+  --ice-bg-popup: #232328;
+  --ice-bg-palette: #232328;
+  --ice-backdrop-dim: rgb(0 0 0 / 0.38);
+  --ice-bg-page: #141416;
+  --ice-surface-1: #1c1c20;
+  --ice-surface-2: #242429;
+  --ice-surface-3: #2d2d33;
+  --ice-surface-hover: color-mix(in srgb, var(--ice-fg) 6%, transparent);
+  --ice-surface-active: color-mix(in srgb, var(--ice-fg) 10%, transparent);
+
+  /* Decorative background for the new tab page (and optionally the window).
+     `none` disables. Defaults to two soft glows of the accent. */
+  --ice-bg-gradient:
+    radial-gradient(1100px 620px at 12% -12%, color-mix(in srgb, var(--ice-accent) 13%, transparent), transparent 62%),
+    radial-gradient(900px 520px at 108% 112%, color-mix(in srgb, var(--ice-accent-2) 10%, transparent), transparent 60%);
+
+  /* ---- Text & accent ----------------------------------------------------- */
+  --ice-fg: #ececef;                 /* base: primary text, ≥4.5:1 on surfaces */
+  --ice-fg-muted: #a1a1aa;           /* base: secondary text, ≥4.5:1 */
+  --ice-fg-subtle: #7b7b84;          /* base: hints/placeholders, ≥3:1, non-essential */
+  --ice-accent: #a78bfa;             /* base: accent (config ui.accent may replace it) */
+  --ice-accent-2: #60a5fa;           /* base: secondary hue for gradients */
+  --ice-accent-hover: color-mix(in oklch, var(--ice-accent), white 14%);
+  --ice-accent-fg: #17122b;          /* base: text ON accent fills, ≥4.5:1 */
+  --ice-accent-soft: color-mix(in srgb, var(--ice-accent) 16%, transparent);
+  --ice-accent-text: var(--ice-accent);   /* accent used as text color, ≥4.5:1 */
+  --ice-focus-ring: color-mix(in srgb, var(--ice-accent) 70%, transparent);
+  --ice-border: color-mix(in srgb, var(--ice-fg) 9%, transparent);
+  --ice-border-strong: color-mix(in srgb, var(--ice-fg) 17%, transparent);
+  --ice-danger: #f87171;
+  --ice-danger-soft: color-mix(in srgb, var(--ice-danger) 14%, transparent);
+  --ice-success: #4ade80;
+  --ice-warning: #fbbf24;
+  --ice-recording: #ef4444;
+  --ice-selection-bg: color-mix(in srgb, var(--ice-accent) 35%, transparent);
+  --ice-selection-fg: inherit;
+
+  /* ---- Tabs --------------------------------------------------------------- */
+  --ice-tab-bg: transparent;
+  --ice-tab-bg-hover: color-mix(in srgb, var(--ice-fg) 7%, transparent);
+  --ice-tab-bg-active: #2a2a30;      /* base: the raised active tab card */
+  --ice-tab-bg-selected: color-mix(in srgb, var(--ice-accent) 18%, transparent);
+  --ice-tab-fg: color-mix(in srgb, var(--ice-fg) 70%, transparent);
+  --ice-tab-fg-active: var(--ice-fg);
+  --ice-tab-border-active: color-mix(in srgb, var(--ice-fg) 7%, transparent);
+  --ice-tab-shadow-active: 0 1px 2px rgb(0 0 0 / 0.30), 0 0 0 1px var(--ice-tab-border-active);
+  --ice-tab-indicator: var(--ice-page-accent);
+  --ice-tab-close-bg-hover: color-mix(in srgb, var(--ice-fg) 12%, transparent);
+
+  /* ---- URL bar & command palette ----------------------------------------- */
+  --ice-urlbar-bg: color-mix(in srgb, var(--ice-fg) 5.5%, transparent);
+  --ice-urlbar-bg-focus: var(--ice-tab-bg-active);
+  --ice-urlbar-fg: var(--ice-fg);
+  --ice-suggestion-bg-hover: color-mix(in srgb, var(--ice-fg) 5%, transparent);
+  --ice-suggestion-bg-selected: var(--ice-accent-soft);
+  --ice-palette-blur: 32px;
+
+  /* ---- Tab group colors (Chrome's 9) --------------------------------------
+     Used for chips (20% fill) and the 2px line under the group's tabs.
+     Light themes should use darker variants. */
+  --ice-group-grey: #9ca3af;
+  --ice-group-blue: #60a5fa;
+  --ice-group-red: #f87171;
+  --ice-group-yellow: #facc15;
+  --ice-group-green: #4ade80;
+  --ice-group-pink: #f472b6;
+  --ice-group-purple: #c084fc;
+  --ice-group-cyan: #22d3ee;
+  --ice-group-orange: #fb923c;
+
+  /* ---- Dynamic (written by the browser at runtime, read-only) ------------
+     page-accent  : normalized theme-color of the active page (or accent)
+     space-color  : color of the current workspace
+     space-gradient: gradient of the current workspace */
+  --ice-page-accent: var(--ice-accent);
+  --ice-space-color: var(--ice-accent);
+  --ice-space-gradient: none;
+
+  /* ---- Geometry: normal density (ANALYSIS §3.1 / §3.2) -------------------- */
+  --ice-tabstrip-height: 40px;
+  --ice-tabstrip-padding: 6px;
+  --ice-tab-height: 32px;
+  --ice-tab-min-width: 44px;         /* inactive: favicon only */
+  --ice-tab-min-width-active: 88px;  /* active: favicon + close */
+  --ice-tab-max-width: 240px;
+  --ice-tab-pinned-width: 40px;
+  --ice-tab-gap: 4px;
+  --ice-tab-padding-inline: 10px;
+  --ice-tab-radius: 8px;
+  --ice-tab-favicon-size: 16px;
+  --ice-tab-close-size: 20px;
+  --ice-tab-title-fade: 16px;
+  --ice-toolbar-height: 44px;
+  --ice-urlbar-height: 34px;
+  --ice-urlbar-radius: 10px;
+  --ice-btn-size: 32px;
+  --ice-icon-size: 16px;
+  --ice-content-inset: 0px;          /* page "card" gap; config ui.content_inset */
+  --ice-content-radius: 8px;         /* radius of the page card when inset > 0 */
+  --ice-group-chip-height: 24px;
+
+  /* Radii scale */
+  --ice-radius-sm: 6px;              /* buttons, close glyph, chips */
+  --ice-radius-md: 8px;              /* tabs, inputs */
+  --ice-radius-lg: 12px;             /* menus, cards */
+  --ice-radius-xl: 14px;             /* palette, dialogs */
+  --ice-radius-full: 999px;
+
+  /* Spacing scale (4px grid) */
+  --ice-space-1: 4px;
+  --ice-space-2: 8px;
+  --ice-space-3: 12px;
+  --ice-space-4: 16px;
+  --ice-space-5: 20px;
+  --ice-space-6: 24px;
+  --ice-space-8: 32px;
+  --ice-space-10: 40px;
+
+  /* ---- Typography --------------------------------------------------------- */
+  --ice-font-ui: system-ui, "Inter", "Segoe UI", Roboto, sans-serif;
+  --ice-font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "Fira Code", "DejaVu Sans Mono", monospace;
+  --ice-font-size-ui: 13px;
+  --ice-font-size-tab: 12.5px;
+  --ice-font-size-sm: 12px;
+  --ice-font-size-xs: 11px;
+  --ice-font-size-md: 14px;
+  --ice-font-size-lg: 16px;
+  --ice-font-size-xl: 20px;
+  --ice-font-size-2xl: 28px;
+  --ice-font-weight-medium: 500;
+  --ice-font-weight-semibold: 600;
+  --ice-line-height: 1.4;
+
+  /* ---- Motion (ANALYSIS §3.3) ---------------------------------------------
+     Durations scale with config ui.animation_speed (bridge writes
+     --ice-anim-speed; 0.5 = twice as fast, 2 = twice as slow).
+     Use: transition: transform var(--ice-dur-base) var(--ice-ease-standard);
+     Reduced motion collapses movement to ~0 but keeps short fades
+     (use --ice-dur-fade for pure opacity transitions). */
+  --ice-anim-speed: 1;
+  --ice-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ice-ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --ice-ease-snap: cubic-bezier(0.07, 0.95, 0, 1);
+  --ice-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ice-ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ice-ease-spring: linear(0, 0.34 12%, 0.7 24%, 0.93 38%, 1.03 55%, 1);
+  /* Zen compact-mode reveal: damped spring with ~0.5% overshoot */
+  --ice-ease-spring-soft: linear(0, 0.0027 1%, 0.0106 2%, 0.0425 4%, 0.0957 6%, 0.1701 8%, 0.2655 10%,
+    0.497 20%, 0.6876 30%, 0.8216 40%, 0.9061 50%, 0.9547 60%, 0.9809 70%, 0.9938 80%, 1.0057 92%, 1.0034 100%);
+  --ice-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ice-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --ice-dur-micro: calc(80ms * var(--ice-anim-speed, 1));    /* hover bg, close fade */
+  --ice-dur-fast: calc(120ms * var(--ice-anim-speed, 1));    /* press, small pops */
+  --ice-dur-base: calc(200ms * var(--ice-anim-speed, 1));    /* tab move, panels */
+  --ice-dur-slow: calc(300ms * var(--ice-anim-speed, 1));    /* accent change, sections */
+  --ice-dur-glance: calc(350ms * var(--ice-anim-speed, 1));  /* glance, big overlays */
+  --ice-dur-fade: calc(120ms * var(--ice-anim-speed, 1));    /* opacity-only transitions */
+  --ice-tab-press-scale: 0.98;
+  --ice-btn-press-scale: 0.96;
+
+  /* ---- Effects ------------------------------------------------------------ */
+  --ice-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.30);
+  --ice-shadow-md: 0 4px 12px rgb(0 0 0 / 0.28), 0 1px 3px rgb(0 0 0 / 0.20);
+  --ice-shadow-lg: 0 16px 40px rgb(0 0 0 / 0.40), 0 3px 8px rgb(0 0 0 / 0.24);
+  --ice-blur-popup: 24px;
+  --ice-grain-opacity: 0;            /* 0..0.1; noise overlay on window / newtab */
+  /* SVG fractal noise used for grain (no network) */
+  --ice-grain-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---- Compact density (ANALYSIS §3.1) -------------------------------------- */
+:root[data-density="compact"] {
+  --ice-tabstrip-height: 34px;
+  --ice-tabstrip-padding: 3px;
+  --ice-tab-height: 28px;
+  --ice-tab-padding-inline: 8px;
+  --ice-tab-gap: 3px;
+  --ice-tab-pinned-width: 36px;
+  --ice-toolbar-height: 38px;
+  --ice-urlbar-height: 30px;
+  --ice-btn-size: 28px;
+  --ice-group-chip-height: 22px;
+}
+
+/* ---- Reduced motion -------------------------------------------------------
+   Movement collapses to ~0 (1ms keeps transitionend events firing);
+   fades stay but are capped at 100ms. */
+:root[data-reduce-motion="true"] {
+  --ice-dur-micro: 1ms;
+  --ice-dur-fast: 1ms;
+  --ice-dur-base: 1ms;
+  --ice-dur-slow: 1ms;
+  --ice-dur-glance: 1ms;
+  --ice-dur-fade: 100ms;
+  --ice-tab-press-scale: 1;
+  --ice-btn-press-scale: 1;
+  --ice-ease-spring: linear;
+  --ice-ease-spring-soft: linear;
+  --ice-ease-back: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ice-dur-micro: 1ms;
+    --ice-dur-fast: 1ms;
+    --ice-dur-base: 1ms;
+    --ice-dur-slow: 1ms;
+    --ice-dur-glance: 1ms;
+    --ice-dur-fade: 100ms;
+    --ice-tab-press-scale: 1;
+    --ice-btn-press-scale: 1;
+    --ice-ease-spring: linear;
+    --ice-ease-spring-soft: linear;
+    --ice-ease-back: ease-out;
+  }
+}

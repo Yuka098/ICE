@@ -1,0 +1,56 @@
+/* @name OLED  @scheme dark */
+/* Pure black for OLED panels: true-black surfaces, high-contrast monochrome. */
+:root {
+  --ice-color-scheme: dark;
+
+  --ice-bg-window: #000000;
+  --ice-bg-tabstrip: #000000;
+  --ice-bg-toolbar: #000000;
+  --ice-bg-popup: #0d0d0d;
+  --ice-bg-palette: #0d0d0d;
+  --ice-backdrop-dim: rgb(0 0 0 / 0.60);
+  --ice-bg-page: #000000;
+  --ice-surface-1: #090909;
+  --ice-surface-2: #141414;
+  --ice-surface-3: #202020;
+
+  --ice-fg: #ffffff;
+  --ice-fg-muted: #b8b8b8;
+  --ice-fg-subtle: #858585;
+  --ice-accent: #f2f2f2;
+  --ice-accent-2: #6b6b6b;
+  --ice-accent-fg: #000000;
+  --ice-accent-hover: #ffffff;
+  --ice-accent-soft: rgb(255 255 255 / 0.13);
+
+  --ice-danger: #ff6b6b;
+  --ice-success: #5ef08a;
+  --ice-warning: #ffd23f;
+  --ice-recording: #ff3b3b;
+
+  --ice-tab-bg-active: #161616;
+  --ice-tab-fg: rgb(255 255 255 / 0.66);
+  --ice-tab-border-active: rgb(255 255 255 / 0.14);
+  --ice-tab-shadow-active: 0 0 0 1px var(--ice-tab-border-active);
+  --ice-border: rgb(255 255 255 / 0.13);
+  --ice-border-strong: rgb(255 255 255 / 0.26);
+  --ice-urlbar-bg: #0f0f0f;
+  --ice-urlbar-bg-focus: #161616;
+  --ice-focus-ring: rgb(255 255 255 / 0.85);
+
+  --ice-group-grey: #a3a3a3;
+  --ice-group-blue: #5fa8ff;
+  --ice-group-red: #ff6b6b;
+  --ice-group-yellow: #ffd23f;
+  --ice-group-green: #5ef08a;
+  --ice-group-pink: #ff7ac6;
+  --ice-group-purple: #c58bff;
+  --ice-group-cyan: #3ee0f5;
+  --ice-group-orange: #ff9f45;
+
+  --ice-shadow-sm: 0 0 0 1px rgb(255 255 255 / 0.06);
+  --ice-shadow-md: 0 0 0 1px rgb(255 255 255 / 0.10), 0 6px 16px rgb(0 0 0 / 0.8);
+  --ice-shadow-lg: 0 0 0 1px rgb(255 255 255 / 0.12), 0 18px 44px rgb(0 0 0 / 0.9);
+  --ice-bg-gradient: none;
+  --ice-grain-opacity: 0;
+}

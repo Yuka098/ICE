@@ -1,0 +1,51 @@
+/* @name Dusk  @scheme dark */
+/* Warm twilight: muted aubergine base, dusty rose accent, gold highlights. */
+:root {
+  --ice-color-scheme: dark;
+
+  --ice-bg-window: #1a1724;
+  --ice-bg-tabstrip: #1a1724;
+  --ice-bg-toolbar: #201d2d;
+  --ice-bg-popup: #252133;
+  --ice-bg-palette: #252133;
+  --ice-backdrop-dim: rgb(10 8 16 / 0.45);
+  --ice-bg-page: #17141f;
+  --ice-surface-1: #1e1b2a;
+  --ice-surface-2: #282436;
+  --ice-surface-3: #322d43;
+
+  --ice-fg: #e7e2f3;
+  --ice-fg-muted: #aaa4bf;
+  --ice-fg-subtle: #837c9a;
+  --ice-accent: #ebbcba;
+  --ice-accent-2: #f3c27e;
+  --ice-accent-fg: #2b1a20;
+
+  --ice-danger: #ef7d9b;
+  --ice-success: #9ccfb0;
+  --ice-warning: #f3c27e;
+  --ice-recording: #eb6f92;
+
+  --ice-tab-bg-active: #2b2639;
+  --ice-tab-border-active: rgb(235 188 186 / 0.10);
+  --ice-tab-shadow-active: 0 1px 2px rgb(0 0 0 / 0.35), 0 0 0 1px var(--ice-tab-border-active);
+
+  --ice-group-grey: #908caa;
+  --ice-group-blue: #8fb3e0;
+  --ice-group-red: #eb6f92;
+  --ice-group-yellow: #f6c177;
+  --ice-group-green: #9ccfb0;
+  --ice-group-pink: #ebbcba;
+  --ice-group-purple: #c4a7e7;
+  --ice-group-cyan: #9ccfd8;
+  --ice-group-orange: #f0a07a;
+
+  --ice-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --ice-shadow-md: 0 4px 14px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.22);
+  --ice-shadow-lg: 0 18px 44px rgb(0 0 0 / 0.50), 0 3px 8px rgb(0 0 0 / 0.28);
+  --ice-bg-gradient:
+    radial-gradient(1100px 640px at 8% -18%, rgb(235 188 186 / 0.13), transparent 62%),
+    radial-gradient(1000px 600px at 112% 118%, rgb(243 194 126 / 0.11), transparent 60%),
+    radial-gradient(700px 500px at 60% 120%, rgb(196 167 231 / 0.08), transparent 60%);
+  --ice-grain-opacity: 0.045;
+}
