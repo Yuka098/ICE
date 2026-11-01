@@ -7,6 +7,8 @@ name = "ice"
 version = "0.1.0"
 edition = "2024"
 description = "ICE — a smooth, deeply customizable Chromium browser"
+license = "MIT"
+repository = "https://github.com/Sileyesi/ice"
 
 [dependencies]
 cef = { version = "=154.5.0", default-features = false, features = ["build-util", "resources"] }
