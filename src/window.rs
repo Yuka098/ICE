@@ -1,4 +1,4 @@
-//! The browser window: root layout (spacer + content panel), chrome/popup overlays,
+﻿//! The browser window: root layout (spacer + content panel), chrome/popup overlays,
 //! popup surface, split view, page fullscreen, window state, close sequence.
 
 use crate::{
@@ -68,12 +68,12 @@ fn linux_props(props: Option<&mut LinuxWindowProperties>) -> i32 {
 
 pub fn create_main_window() {
     let frameless = state::with(|s| s.cfg.ui.frameless).unwrap_or(true);
-    let mut delegate = ICEWindowDelegate::new(frameless);
+    let mut delegate = IceWindowDelegate::new(frameless);
     window_create_top_level(Some(&mut delegate));
 }
 
 wrap_window_delegate! {
-    struct ICEWindowDelegate {
+    struct IceWindowDelegate {
         frameless: bool,
     }
 
@@ -192,7 +192,7 @@ fn build_window(window: &mut Window) {
         return;
     };
     window.set_background_color(BG_COLOR);
-    window.set_title(Some(&cs("ICE")));
+    window.set_title(Some(&cs("ICE Browser")));
 
     let root = window.set_to_box_layout(Some(&BoxLayoutSettings {
         cross_axis_alignment: AxisAlignment::STRETCH,
@@ -342,7 +342,7 @@ pub fn window_state_json(ws: &WinState) -> Value {
 
 pub fn set_title(s: &AppState, title: &str) {
     if let Some(win) = &s.win {
-        let t = if title.is_empty() { "ICE".to_string() } else { format!("{title} — ICE") };
+        let t = if title.is_empty() { "ICE Browser".to_string() } else { format!("{title} вЂ” ICE Browser") };
         win.window.set_title(Some(&cs(&t)));
     }
 }
@@ -738,7 +738,7 @@ wrap_window_delegate! {
             let view = self.view.borrow();
             let (Some(window), Some(view)) = (window, view.as_ref()) else { return };
             window.set_background_color(BG_COLOR);
-            window.set_title(Some(&cs("DevTools — ICE")));
+            window.set_title(Some(&cs("DevTools вЂ” ICE Browser")));
             window.add_child_view(Some(&mut View::from(view)));
             window.show();
         }

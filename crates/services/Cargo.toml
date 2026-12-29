@@ -3,7 +3,7 @@ name = "ice-services"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-description = "ICE browser services: paths, config, themes, store, session, omnibox, keys (no CEF)"
+description = "ICE Browser services: paths, config, themes, store, session, omnibox, keys (no CEF)"
 build = "build.rs"
 
 [dependencies]

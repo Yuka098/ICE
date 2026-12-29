@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 # Screenshot only the ICE browser window (niri + grim). Usage: scripts/shot.sh out.png
 out=${1:-shot.png}
 geom=$(python3 - <<'PY'

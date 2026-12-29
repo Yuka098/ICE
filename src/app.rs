@@ -63,7 +63,7 @@ pub fn settings(cfg: &Config) -> Settings {
 }
 
 wrap_app! {
-    pub struct ICEApp {
+    pub struct IceApp {
         flags: Option<EngineFlags>,
     }
 
@@ -117,13 +117,13 @@ wrap_app! {
         }
 
         fn browser_process_handler(&self) -> Option<BrowserProcessHandler> {
-            Some(ICEBrowserProcessHandler::new())
+            Some(IceBrowserProcessHandler::new())
         }
     }
 }
 
 wrap_browser_process_handler! {
-    struct ICEBrowserProcessHandler {}
+    struct IceBrowserProcessHandler {}
 
     impl BrowserProcessHandler {
         fn on_context_initialized(&self) {

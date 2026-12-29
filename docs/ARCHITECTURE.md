@@ -190,7 +190,7 @@ bing       = "https://www.bing.com/search?q={q}"
 yandex     = "https://yandex.ru/search/?text={q}"
 
 [ui]
-theme = "ice-dark"            # theme id (file stem)
+theme = "ice-light"            # theme id (file stem)
 density = "normal"             # normal | compact
 accent = "page"                # page | theme | "#rrggbb"
 page_tint_strength = 0.6       # 0..1

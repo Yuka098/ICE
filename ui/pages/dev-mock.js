@@ -2,7 +2,7 @@
 // Loaded only when location.protocol !== "ice:" by the inline loader in each page.
 // It:
 //   1. maps absolute ice://ui/... imports to local files via an import map,
-//   2. rewrites ice:// stylesheet links (theme from ?theme=<id>, default ice-dark),
+//   2. rewrites ice:// stylesheet links (theme from ?theme=<id>, default ice-light),
 //   3. with ?mock=1 installs window.__iceMock (fake API per ARCHITECTURE §4/§5).
 // Serve the repo root:  python3 -m http.server  →  /ui/pages/settings.html?mock=1&theme=frost
 // Extra params: &lang=en|ru, &density=compact, &section=<id> (settings).
@@ -12,7 +12,7 @@
   const params = new URLSearchParams(location.search);
   const shared = new URL("../shared/", location.href).href;
   const themesDir = new URL("../../themes/", location.href).href;
-  let themeId = params.get("theme") || "ice-dark";
+  let themeId = params.get("theme") || "ice-light";
 
   // 1. import map: ice://ui/shared/* → ../shared/*
   // Prefix keys don't work for non-special schemes, so map each shared module exactly.
@@ -49,7 +49,7 @@
       bing: "https://www.bing.com/search?q={q}",
       yandex: "https://yandex.ru/search/?text={q}",
     } },
-    ui: { theme: "ice-dark", density: "normal", accent: "page", page_tint_strength: 0.6, reduce_motion: false, animation_speed: 1.0,
+    ui: { theme: "ice-light", density: "normal", accent: "page", page_tint_strength: 0.6, reduce_motion: false, animation_speed: 1.0,
       font_ui: "", content_inset: 0, frameless: true, window_controls: "right" },
     tabs: { max_width: 240, min_width: 44, close_button: "hover", indicator: "card", hide_throbber: false, new_tab_position: "after-current", close_window_with_last_tab: false },
     compact: { enabled: false, hide_delay_ms: 1000 },
@@ -64,8 +64,8 @@
   config.keys["toggle-compact"] = "ctrl+alt+x";
 
   const themes = [
-    { id: "ice-dark", name: "ICE Dark", scheme: "dark", builtin: true },
     { id: "ice-light", name: "ICE Light", scheme: "light", builtin: true },
+    { id: "ice", name: "ICE", scheme: "dark", builtin: true },
     { id: "midnight", name: "Midnight", scheme: "dark", builtin: true },
     { id: "frost", name: "Frost", scheme: "dark", builtin: true },
     { id: "dusk", name: "Dusk", scheme: "dark", builtin: true },

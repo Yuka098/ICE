@@ -7,7 +7,7 @@ export { ice, icon, t, lang, locale };
 
 export const DEV = location.protocol !== "ice:";
 
-/** Resolve a ice:// resource URL (theme css etc.) — identity inside ICE. */
+/** Resolve an ice:// resource URL (theme css etc.) — identity inside ICE. */
 export function iceUrl(url) {
   return DEV && window.__iceDevRewrite ? window.__iceDevRewrite(url) : url;
 }

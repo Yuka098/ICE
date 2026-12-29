@@ -1,52 +1,64 @@
+
 /* @name ICE Light  @scheme light */
-/* Clean daylight counterpart of ICE Dark: soft cool greys, violet accent. */
+/* ICE Browser — Arctic Daylight */
+
 :root {
   --ice-color-scheme: light;
 
-  --ice-bg-window: #e8e8ec;
-  --ice-bg-tabstrip: #e8e8ec;
-  --ice-bg-toolbar: #f5f5f7;
+  --ice-bg-window: #f4f8fc;
+  --ice-bg-tabstrip: #edf3f8;
+  --ice-bg-toolbar: #ffffff;
   --ice-bg-popup: #ffffff;
   --ice-bg-palette: #ffffff;
-  --ice-backdrop-dim: rgb(24 24 32 / 0.18);
-  --ice-bg-page: #f7f7f9;
+  --ice-backdrop-dim: rgb(12 28 45 / 0.22);
+  --ice-bg-page: #f7faff;
+
   --ice-surface-1: #ffffff;
-  --ice-surface-2: #f0f0f3;
-  --ice-surface-3: #e4e4e9;
+  --ice-surface-2: #edf3f8;
+  --ice-surface-3: #dce8f1;
 
-  --ice-fg: #1b1b20;
-  --ice-fg-muted: #5b5b66;
-  --ice-fg-subtle: #787883;
-  --ice-accent: #7c3aed;
-  --ice-accent-2: #2563eb;
+  --ice-fg: #17283a;
+  --ice-fg-muted: #526b82;
+  --ice-fg-subtle: #8299ad;
+
+  --ice-accent: #168fc2;
+  --ice-accent-2: #399bcf;
   --ice-accent-fg: #ffffff;
-  --ice-accent-hover: #6d28d9;
+  --ice-accent-hover: #0879aa;
 
-  --ice-danger: #dc2626;
-  --ice-success: #15803d;
-  --ice-warning: #b45309;
-  --ice-recording: #dc2626;
+  --ice-danger: #d94359;
+  --ice-success: #16845b;
+  --ice-warning: #a96b13;
+  --ice-recording: #d93650;
 
   --ice-tab-bg-active: #ffffff;
-  --ice-tab-fg: color-mix(in srgb, var(--ice-fg) 72%, transparent);
-  --ice-tab-shadow-active: 0 1px 2px rgb(16 16 24 / 0.08), 0 0 0 1px var(--ice-tab-border-active);
-  --ice-tab-border-active: rgb(16 16 24 / 0.08);
-  --ice-urlbar-bg: rgb(16 16 24 / 0.055);
+  --ice-tab-fg: color-mix(in srgb, var(--ice-fg) 82%, transparent);
+  --ice-tab-border-active: rgb(35 75 110 / 0.10);
+  --ice-tab-shadow-active:
+    0 1px 3px rgb(25 55 85 / 0.08),
+    0 0 0 1px var(--ice-tab-border-active);
+
+  --ice-urlbar-bg: #edf3f8;
   --ice-urlbar-bg-focus: #ffffff;
-  --ice-selection-bg: color-mix(in srgb, var(--ice-accent) 24%, transparent);
+  --ice-selection-bg: color-mix(in srgb, var(--ice-accent) 22%, transparent);
 
-  --ice-group-grey: #6b7280;
-  --ice-group-blue: #2563eb;
-  --ice-group-red: #dc2626;
-  --ice-group-yellow: #ca8a04;
-  --ice-group-green: #16a34a;
-  --ice-group-pink: #db2777;
-  --ice-group-purple: #9333ea;
-  --ice-group-cyan: #0891b2;
-  --ice-group-orange: #ea580c;
+  --ice-group-grey: #71869a;
+  --ice-group-blue: #278bc9;
+  --ice-group-red: #d94b60;
+  --ice-group-yellow: #b98520;
+  --ice-group-green: #27865d;
+  --ice-group-pink: #c65d9b;
+  --ice-group-purple: #8064c7;
+  --ice-group-cyan: #168fae;
+  --ice-group-orange: #cf7137;
 
-  --ice-shadow-sm: 0 1px 2px rgb(16 16 24 / 0.08);
-  --ice-shadow-md: 0 4px 14px rgb(16 16 24 / 0.10), 0 1px 3px rgb(16 16 24 / 0.06);
-  --ice-shadow-lg: 0 18px 44px rgb(16 16 24 / 0.16), 0 3px 8px rgb(16 16 24 / 0.06);
+  --ice-shadow-sm: 0 1px 3px rgb(25 55 85 / 0.07);
+  --ice-shadow-md: 0 4px 14px rgb(25 55 85 / 0.10);
+  --ice-shadow-lg: 0 18px 44px rgb(25 55 85 / 0.14);
+
+  --ice-bg-gradient:
+    radial-gradient(1100px 620px at 10% -15%, rgb(65 170 220 / 0.07), transparent 62%),
+    radial-gradient(900px 560px at 110% 115%, rgb(40 100 170 / 0.06), transparent 60%);
+
   --ice-grain-opacity: 0;
 }

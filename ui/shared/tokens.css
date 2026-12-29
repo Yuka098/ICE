@@ -4,8 +4,9 @@
    Every variable here may be overridden by:
      1. a theme   (themes/*.css or ~/.config/ice/themes/*.css — colors only)
      2. user.css  (~/.config/ice/user.css — anything)
-   Defaults below are the "ICE Dark" look (neutral graphite, soft violet).
-   Names are stable and versioned; see docs/ANALYSIS.md §4.
+   Defaults below are the default ICE dark appearance (neutral graphite, soft violet).
+   The --ice-* prefix is intentionally retained as a legacy public API
+for compatibility with existing themes and user.css.
 
    Load order in every document (ARCHITECTURE §8):
      tokens.css → base.css → ice://theme/current.css → page css → user.css

@@ -1,7 +1,7 @@
-//! Themes: built-in CSS files (embedded from `themes/*.css`, or read from disk during development)
+﻿//! Themes: built-in CSS files (embedded from `themes/*.css`, or read from disk during development)
 //! plus user themes in [`paths::themes_dir`], which override built-ins with the same id.
 //!
-//! A theme may start with a header comment: `/* @name ICE Dark  @scheme dark */`.
+//! A theme may start with a header comment: `/* @name Example Dark  @scheme dark */`.
 
 use crate::paths;
 use serde::Serialize;
@@ -15,7 +15,7 @@ mod embedded {
 }
 
 /// The theme used when the configured one does not exist.
-pub const FALLBACK: &str = "ice-dark";
+pub const FALLBACK: &str = "ice-light";
 
 /// Theme metadata for `theme.list`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -33,6 +33,7 @@ pub struct ThemeInfo {
 /// `$ICE_THEMES_DIR`, else `<crate>/../../themes` if it exists.
 pub fn builtin_dir() -> Option<PathBuf> {
     std::env::var_os("ICE_THEMES_DIR")
+    .or_else(|| std::env::var_os("ICE_THEMES_DIR"))
         .map(PathBuf::from)
         .filter(|p| p.is_dir())
         .or_else(|| {
@@ -191,8 +192,8 @@ mod tests {
     #[test]
     fn header() {
         assert_eq!(
-            parse_header("x", "/* @name ICE Dark  @scheme dark */\n:root{}"),
-            ("ICE Dark".into(), "dark".into())
+            parse_header("x", "/* @name Example Dark  @scheme dark */\n:root{}"),
+            ("Example Dark".into(), "dark".into())
         );
         assert_eq!(
             parse_header("x", "\n/*\n * @name  Paper\n * @scheme Light\n */"),
@@ -208,6 +209,7 @@ mod tests {
         );
     }
 
+
     #[test]
     fn user_overrides_and_fallback() {
         let d = tempfile::tempdir().unwrap();
@@ -217,38 +219,38 @@ mod tests {
         )
         .unwrap();
         std::fs::write(
-            d.path().join("ice-dark.css"),
+            d.path().join("custom-dark.css"),
             "/* @name Custom Dark */ :root{--y:1}",
         )
         .unwrap();
         std::fs::write(d.path().join("notes.txt"), "x").unwrap();
+
         let list = list_in(d.path());
         let mine = list.iter().find(|t| t.id == "mine").unwrap();
         assert_eq!(
             (mine.name.as_str(), mine.scheme.as_str(), mine.builtin),
             ("Mine", "light", false)
         );
-        let vd = list.iter().find(|t| t.id == "ice-dark").unwrap();
+
+        let vd = list.iter().find(|t| t.id == "custom-dark").unwrap();
         assert!(!vd.builtin && vd.name == "Custom Dark");
-        assert_eq!(list.iter().filter(|t| t.id == "ice-dark").count(), 1);
+        assert_eq!(list.iter().filter(|t| t.id == "custom-dark").count(), 1);
+
         assert!(css_in(d.path(), "mine").unwrap().contains("--x"));
-        assert!(css_in(d.path(), "nope").unwrap().contains("--y"));
-        assert!(css_in(d.path(), "../etc/passwd").unwrap().contains("--y"));
-        let empty = tempfile::tempdir().unwrap();
-        // Built-in ice-dark exists (embedded or dev dir) once the themes agent has written it.
-        if builtins().contains_key("ice-dark") {
-            assert_eq!(css_in(empty.path(), "zzz"), builtin_css("ice-dark"));
-            assert!(
-                list_in(empty.path())
-                    .iter()
-                    .any(|t| t.id == "ice-dark" && t.builtin)
-            );
-        }
+        assert_eq!(
+    css_in(d.path(), "nope").unwrap(),
+    builtin_css(FALLBACK).unwrap()
+);
+assert_eq!(
+    css_in(d.path(), "../etc/passwd").unwrap(),
+    builtin_css(FALLBACK).unwrap()
+);
     }
+
 
     #[test]
     fn ids() {
-        assert!(valid_id("ice-dark") && valid_id("a.b_c"));
+        assert!(valid_id("custom-dark") && valid_id("a.b_c"));
         assert!(!valid_id("") && !valid_id("..") && !valid_id("a/b") && !valid_id(".hidden"));
     }
 }

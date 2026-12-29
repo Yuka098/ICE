@@ -1,4 +1,4 @@
-// Drive a running ICE (with --remote-debugging-port) through a visual tour and save
+﻿// Drive a running ICE (with --remote-debugging-port) through a visual tour and save
 // composited screenshots (chrome overlay drawn over the active tab). Dev tool.
 //   node scripts/demo.mjs <out-dir> [port=9229]
 import { writeFileSync, mkdirSync } from "node:fs";

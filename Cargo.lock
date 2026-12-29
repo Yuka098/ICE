@@ -550,6 +550,34 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87"
 
 [[package]]
+name = "ice"
+version = "0.1.1"
+dependencies = [
+ "anyhow",
+ "cef",
+ "ice-services",
+ "serde",
+ "serde_json",
+ "winresource",
+]
+
+[[package]]
+name = "ice-services"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "dirs",
+ "notify",
+ "percent-encoding",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml 0.8.23",
+ "toml_edit",
+]
+
+[[package]]
 name = "icu_collections"
 version = "2.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1132,34 +1160,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
 dependencies = [
  "winapi-util",
-]
-
-[[package]]
-name = "ice"
-version = "0.1.1"
-dependencies = [
- "anyhow",
- "cef",
- "ice-services",
- "serde",
- "serde_json",
- "winresource",
-]
-
-[[package]]
-name = "ice-services"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "dirs",
- "notify",
- "percent-encoding",
- "rusqlite",
- "serde",
- "serde_json",
- "tempfile",
- "toml 0.8.23",
- "toml_edit",
 ]
 
 [[package]]

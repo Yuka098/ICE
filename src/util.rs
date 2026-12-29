@@ -1,4 +1,4 @@
-//! Small helpers: logging, CEF string conversion, UI-thread tasks.
+﻿//! Small helpers: logging, CEF string conversion, UI-thread tasks.
 
 use cef::*;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -12,7 +12,10 @@ pub type OsEvent = sys::XEvent;
 /// Log level from `ICE_LOG` (error < warn < info < debug). Default: info.
 pub fn log_level() -> u8 {
     static LEVEL: OnceLock<u8> = OnceLock::new();
-    *LEVEL.get_or_init(|| match std::env::var("ICE_LOG").as_deref() {
+    *LEVEL.get_or_init(|| match std::env::var("ICE_LOG")
+    .or_else(|_| std::env::var("ICE_LOG"))
+    .as_deref()
+{
         Ok("debug") | Ok("trace") => 3,
         Ok("warn") => 1,
         Ok("error") => 0,

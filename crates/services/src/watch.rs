@@ -1,4 +1,4 @@
-//! Live-reload file watching: `config.toml`, the user themes dir and `user.css`.
+﻿//! Live-reload file watching: `config.toml`, the user themes dir and `user.css`.
 //!
 //! Parent directories are watched (not the files), so editors that save by writing a temp file
 //! and renaming it over the original are handled. Events are debounced (100 ms of quiet) on a
@@ -176,7 +176,7 @@ mod tests {
         })
         .unwrap();
 
-        // Burst of writes → a single debounced event.
+        // Burst of writes в†’ a single debounced event.
         for i in 0..5 {
             std::fs::write(&cfg, format!("# {i}")).unwrap();
         }

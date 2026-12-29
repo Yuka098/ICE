@@ -1,4 +1,4 @@
-ICE — плавный браузер на Chromium (CEF 154) с горизонтальными вкладками и глубокой кастомизацией.
+﻿ICE — плавный браузер на Chromium (CEF 154) с горизонтальными вкладками и глубокой кастомизацией.
 ICE is a smooth Chromium (CEF 154) browser with horizontal tabs and deep customization.
 
 ## Установка / Install

@@ -6,9 +6,9 @@ resolver = "3"
 name = "ice"
 version = "0.1.1"
 edition = "2024"
-description = "ICE — a smooth, deeply customizable Chromium browser"
+description = "ICE Browser — Your Arctic Web Experience"
 license = "MIT"
-repository = "https://github.com/Sileyesi/ice"
+
 
 [dependencies]
 cef = { version = "=154.5.0", default-features = false, features = ["build-util", "resources"] }

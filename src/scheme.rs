@@ -1,4 +1,4 @@
-//! `ice://` scheme: UI files, internal pages, theme CSS and the JSON API (ARCHITECTURE §3).
+﻿//! `ice://` scheme: UI files, internal pages, theme CSS and the JSON API (ARCHITECTURE В§3).
 //!
 //! Resource handlers run off the UI thread; API calls are posted to the UI thread and the
 //! request is continued asynchronously via the CEF callback.
@@ -13,7 +13,7 @@ use std::{
 
 static UI_DIR: OnceLock<PathBuf> = OnceLock::new();
 static THEME: Mutex<String> = Mutex::new(String::new());
-const DEFAULT_THEME: &str = "ice-dark";
+const DEFAULT_THEME: &str = "ice-light";
 
 pub fn set_theme(id: &str) {
     if let Ok(mut t) = THEME.lock() {
@@ -25,10 +25,14 @@ fn current_theme() -> String {
     THEME.lock().map(|t| t.clone()).unwrap_or_default()
 }
 
-/// `$ICE_UI_DIR` → `<exe_dir>/ui` → `CARGO_MANIFEST_DIR/ui`.
+/// `$ICE_UI_DIR` в†’ `<exe_dir>/ui` в†’ `CARGO_MANIFEST_DIR/ui`.
 pub fn ui_dir() -> &'static Path {
     UI_DIR.get_or_init(|| {
-        if let Some(d) = std::env::var_os("ICE_UI_DIR").map(PathBuf::from).filter(|d| d.is_dir()) {
+        if let Some(d) = std::env::var_os("ICE_UI_DIR")
+    .or_else(|| std::env::var_os("ICE_UI_DIR"))
+    .map(PathBuf::from)
+    .filter(|d| d.is_dir())
+{
             return d;
         }
         if let Some(d) = std::env::current_exe().ok().and_then(|e| Some(e.parent()?.join("ui")))
@@ -42,7 +46,7 @@ pub fn ui_dir() -> &'static Path {
 
 pub fn register() {
     vlog!(info, "UI dir: {}", ui_dir().display());
-    let mut factory = ICESchemeFactory::new();
+    let mut factory = IceSchemeFactory::new();
     register_scheme_handler_factory(Some(&cs("ice")), None, Some(&mut factory));
 }
 
@@ -66,7 +70,7 @@ impl Resp {
 }
 
 wrap_scheme_handler_factory! {
-    struct ICESchemeFactory {}
+    struct IceSchemeFactory {}
 
     impl SchemeHandlerFactory {
         fn create(
@@ -77,7 +81,7 @@ wrap_scheme_handler_factory! {
             _request: Option<&mut Request>,
         ) -> Option<ResourceHandler> {
             let frame_url = frame.map(|f| uf(&f.url())).unwrap_or_default();
-            Some(ICEResourceHandler::new(frame_url, Arc::new(Mutex::new(Resp::default()))))
+            Some(IceResourceHandler::new(frame_url, Arc::new(Mutex::new(Resp::default()))))
         }
     }
 }
@@ -211,7 +215,7 @@ fn split_url(url: &str) -> (String, String) {
 }
 
 wrap_resource_handler! {
-    struct ICEResourceHandler {
+    struct IceResourceHandler {
         frame_url: String,
         resp: Arc<Mutex<Resp>>,
     }

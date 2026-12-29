@@ -1,4 +1,4 @@
-//! XDG-style locations of ICE's files.
+﻿//! XDG-style locations of ICE's files.
 //!
 //! Directories are created on demand (best effort) when requested.
 //! `$ICE_HOME` overrides everything (config in `$ICE_HOME/config`, data in `$ICE_HOME/data`),

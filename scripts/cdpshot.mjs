@@ -1,4 +1,4 @@
-// Capture every ICE page target (chrome overlay, popup, tabs) via DevTools protocol.
+﻿// Capture every ICE page target (chrome overlay, popup, tabs) via DevTools protocol.
 // Works even when the window is on a hidden workspace. Usage:
 //   node scripts/cdpshot.mjs <out-prefix> [port=9229]
 const [prefix = "ice", port = "9229"] = process.argv.slice(2);

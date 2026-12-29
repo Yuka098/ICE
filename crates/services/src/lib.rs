@@ -1,4 +1,4 @@
-//! ICE services: config, themes, history/bookmarks store, session, omnibox, keys. No CEF here.
+﻿//! ICE services: config, themes, history/bookmarks store, session, omnibox, keys. No CEF here.
 
 pub mod config;
 pub mod keys;

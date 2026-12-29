@@ -1,4 +1,4 @@
-// Linux: let the binary find libcef.so next to itself. Windows: embed the app icon.
+﻿// Linux: let the binary find libcef.so next to itself. Windows: embed the app icon.
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     match std::env::var("CARGO_CFG_TARGET_OS").as_deref() {

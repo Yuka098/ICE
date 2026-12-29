@@ -1,38 +1,57 @@
-/* @name ICE Dark  @scheme dark */
-/* Default theme: neutral graphite with a soft violet accent.
-   Only base colors are set here; derived tokens (hovers, borders, focus ring,
-   accent-soft…) are computed from them in ui/shared/tokens.css. */
+
+/* @name ICE  @scheme dark */
+/* ICE Browser — Deep Arctic Blue */
+
 :root {
   --ice-color-scheme: dark;
 
-  --ice-bg-window: #18181b;
-  --ice-bg-tabstrip: #18181b;
-  --ice-bg-toolbar: #1f1f23;
-  --ice-bg-popup: #232328;
-  --ice-bg-palette: #232328;
-  --ice-backdrop-dim: rgb(0 0 0 / 0.38);
-  --ice-bg-page: #141416;
-  --ice-surface-1: #1c1c20;
-  --ice-surface-2: #242429;
-  --ice-surface-3: #2d2d33;
+  --ice-bg-window: #101722;
+  --ice-bg-tabstrip: #101722;
+  --ice-bg-toolbar: #151f2d;
+  --ice-bg-popup: #1b293a;
+  --ice-bg-palette: #1b293a;
+  --ice-backdrop-dim: rgb(5 12 22 / 0.55);
+  --ice-bg-page: #0c1420;
 
-  --ice-fg: #ececef;
-  --ice-fg-muted: #a1a1aa;
-  --ice-fg-subtle: #7b7b84;
-  --ice-accent: #a78bfa;
-  --ice-accent-2: #60a5fa;
-  --ice-accent-fg: #17122b;
+  --ice-surface-1: #182536;
+  --ice-surface-2: #20334a;
+  --ice-surface-3: #29415c;
 
-  --ice-danger: #f87171;
-  --ice-success: #4ade80;
-  --ice-warning: #fbbf24;
-  --ice-recording: #ef4444;
+  --ice-fg: #edf7ff;
+  --ice-fg-muted: #b4c8dc;
+  --ice-fg-subtle: #819bb5;
 
-  --ice-tab-bg-active: #2a2a30;
-  --ice-tab-shadow-active: 0 1px 2px rgb(0 0 0 / 0.30), 0 0 0 1px var(--ice-tab-border-active);
+  --ice-accent: #75d7ff;
+  --ice-accent-2: #399bcf;
+  --ice-accent-fg: #071521;
 
-  --ice-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.30);
-  --ice-shadow-md: 0 4px 12px rgb(0 0 0 / 0.28), 0 1px 3px rgb(0 0 0 / 0.20);
-  --ice-shadow-lg: 0 16px 40px rgb(0 0 0 / 0.40), 0 3px 8px rgb(0 0 0 / 0.24);
+  --ice-danger: #ff7185;
+  --ice-success: #70ddb0;
+  --ice-warning: #ffd27a;
+  --ice-recording: #ff536b;
+
+  --ice-tab-bg-active: #20364d;
+  --ice-tab-shadow-active:
+    0 1px 3px rgb(0 0 0 / 0.35),
+    0 0 0 1px var(--ice-tab-border-active);
+
+  --ice-group-grey: #a5b8cc;
+  --ice-group-blue: #75bfff;
+  --ice-group-red: #ff8292;
+  --ice-group-yellow: #ffd27a;
+  --ice-group-green: #70ddb0;
+  --ice-group-pink: #f0a5d2;
+  --ice-group-purple: #b9a0ff;
+  --ice-group-cyan: #75d7ff;
+  --ice-group-orange: #ffad78;
+
+  --ice-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.30);
+  --ice-shadow-md: 0 4px 14px rgb(0 0 0 / 0.35);
+  --ice-shadow-lg: 0 18px 44px rgb(0 0 0 / 0.50);
+
+  --ice-bg-gradient:
+    radial-gradient(1100px 620px at 10% -15%, rgb(65 170 220 / 0.13), transparent 62%),
+    radial-gradient(900px 560px at 110% 115%, rgb(40 100 170 / 0.16), transparent 60%);
+
   --ice-grain-opacity: 0;
 }

@@ -141,8 +141,7 @@ function textField(o) {
 // ---- custom: theme gallery ---------------------------------------------------------------
 // Fallback colors for built-in themes when ice://theme/<id>.css is not served.
 const BUILTIN_PREVIEW = {
-  "ice-dark": ["#18181b", "#1f1f23", "#2a2a30", "#ececef", "#a1a1aa", "#a78bfa", "#141416", "dark"],
-  "ice-light": ["#e8e8ec", "#f5f5f7", "#ffffff", "#1b1b20", "#5b5b66", "#7c3aed", "#f7f7f9", "light"],
+  "ice-light": ["#f4f8fc", "#ffffff", "#ffffff", "#17283a", "#526b82", "#168fc2", "#f7faff", "light"],
   "midnight": ["#0b0f17", "#10161f", "#18202e", "#e2e8f2", "#94a3b8", "#22d3ee", "#090c13", "dark"],
   "frost": ["#2a2f3a", "#303643", "#3b4252", "#eceff4", "#b8c0cf", "#88c0d0", "#282d37", "dark"],
   "dusk": ["#1a1724", "#201d2d", "#2b2639", "#e7e2f3", "#aaa4bf", "#ebbcba", "#17141f", "dark"],
@@ -164,7 +163,7 @@ async function themeVars(theme) {
     }
   } catch { /* not served — fall back */ }
   if (!vars) {
-    const p = BUILTIN_PREVIEW[theme.id] || (theme.scheme === "light" ? BUILTIN_PREVIEW["ice-light"] : BUILTIN_PREVIEW["ice-dark"]);
+    const p = BUILTIN_PREVIEW[theme.id] || (theme.scheme === "light" ? BUILTIN_PREVIEW["ice-light"] : BUILTIN_PREVIEW["midnight"]);
     vars = {
       "--ice-bg-window": p[0], "--ice-bg-tabstrip": p[0], "--ice-bg-toolbar": p[1], "--ice-tab-bg-active": p[2],
       "--ice-fg": p[3], "--ice-fg-muted": p[4], "--ice-accent": p[5], "--ice-bg-page": p[6], "--ice-color-scheme": p[7],

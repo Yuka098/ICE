@@ -426,7 +426,7 @@ pub fn apply_config(s: &mut AppState, key: Option<&str>) {
     let cfg = s.cfg.to_json();
     events::broadcast(s, "config:changed", json!({ "config": cfg }));
     if key == Some("ui.frameless") {
-        events::toast(s, "Restart ICE to apply the window frame setting", "info");
+        events::toast(s, "Restart ICE Browser to apply the window frame setting", "info");
     }
 }
 

@@ -4,7 +4,7 @@
 // data-i18n-placeholder="key", data-i18n-title="key", data-i18n-aria="key".
 
 const en = {
-  "app.name": "ICE",
+  "app.name": "ICE Browser",
   "common.cancel": "Cancel",
   "common.delete": "Delete",
   "common.reset": "Reset",
@@ -47,7 +47,7 @@ const en = {
   "history.emptyHint": "Pages you visit will show up here.",
   "history.noMatch": "No pages match “{q}”",
   "history.confirmTitle": "Clear all browsing history?",
-  "history.confirmBody": "This removes every visited page from ICE. Bookmarks and open tabs are not affected. This can’t be undone.",
+  "history.confirmBody": "This removes every visited page from ICE Browser. Bookmarks and open tabs are not affected. This can’t be undone.",
   "history.confirmOk": "Clear history",
   "history.remove": "Remove from history",
   "history.visits": "{n} visits",
@@ -78,7 +78,7 @@ const en = {
 
   // sections
   "sec.appearance": "Appearance",
-  "sec.appearance.desc": "Themes, colors, motion and density — the look and feel of ICE.",
+  "sec.appearance.desc": "Themes, colors, motion and density — the look and feel of ICE Browser.",
   "sec.tabs": "Tabs",
   "sec.tabs.desc": "How tabs size, close and open in the horizontal tab strip.",
   "sec.compact": "Compact mode",
@@ -88,11 +88,11 @@ const en = {
   "sec.search": "Search",
   "sec.search.desc": "Choose the search engine used for queries typed in the address bar.",
   "sec.startup": "Startup",
-  "sec.startup.desc": "What ICE shows when it starts and when you open a new tab.",
+  "sec.startup.desc": "What ICE Browser shows when it starts and when you open a new tab.",
   "sec.keys": "Keyboard shortcuts",
   "sec.keys.desc": "Click a shortcut to record a new one. Esc cancels, Backspace clears.",
   "sec.engine": "Engine",
-  "sec.engine.desc": "Chromium engine flags. Changes apply after restarting ICE.",
+  "sec.engine.desc": "Chromium engine flags. Changes apply after restarting ICE Browser.",
   "sec.advanced": "Advanced",
   "sec.advanced.desc": "Files, paths and power-user tools.",
 
@@ -189,7 +189,7 @@ const en = {
 
   // startup
   "st.on": "On startup",
-  "st.on.desc": "What to show when ICE launches.",
+  "st.on.desc": "What to show when ICE Browser launches.",
   "st.restore": "Restore tabs",
   "st.newtab": "New tab",
   "st.homepage": "Home page",
@@ -279,7 +279,7 @@ const ru = {
   "history.emptyHint": "Здесь появятся страницы, которые вы посещаете.",
   "history.noMatch": "Нет страниц по запросу «{q}»",
   "history.confirmTitle": "Очистить всю историю?",
-  "history.confirmBody": "Все посещённые страницы будут удалены из ICE. Закладки и открытые вкладки не пострадают. Это действие нельзя отменить.",
+  "history.confirmBody": "Все посещённые страницы будут удалены из ICE Browser. Закладки и открытые вкладки не пострадают. Это действие нельзя отменить.",
   "history.confirmOk": "Очистить",
   "history.remove": "Удалить из истории",
   "history.visits": "Посещений: {n}",
@@ -307,7 +307,7 @@ const ru = {
   "settings.saved": "Сохранено",
 
   "sec.appearance": "Внешний вид",
-  "sec.appearance.desc": "Темы, цвета, анимации и плотность — облик ICE.",
+  "sec.appearance.desc": "Темы, цвета, анимации и плотность — облик ICE Browser.",
   "sec.tabs": "Вкладки",
   "sec.tabs.desc": "Размеры, закрытие и открытие вкладок в горизонтальной полосе.",
   "sec.compact": "Компактный режим",
@@ -321,7 +321,7 @@ const ru = {
   "sec.keys": "Горячие клавиши",
   "sec.keys.desc": "Нажмите на сочетание, чтобы записать новое. Esc — отмена, Backspace — очистить.",
   "sec.engine": "Движок",
-  "sec.engine.desc": "Флаги движка Chromium. Применяются после перезапуска ICE.",
+  "sec.engine.desc": "Флаги движка Chromium. Применяются после перезапуска ICE Browser.",
   "sec.advanced": "Дополнительно",
   "sec.advanced.desc": "Файлы, пути и инструменты для опытных.",
 
@@ -411,7 +411,7 @@ const ru = {
   "se.active": "По умолчанию",
 
   "st.on": "При запуске",
-  "st.on.desc": "Что показывать при открытии ICE.",
+  "st.on.desc": "Что показывать при открытии ICE Browser.",
   "st.restore": "Восстановить вкладки",
   "st.newtab": "Новая вкладка",
   "st.homepage": "Домашняя страница",

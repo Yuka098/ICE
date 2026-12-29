@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const chromeFrame = $("chrome"), popupFrame = $("popup"), page = $("page");
 const UI_BASE = new URL("../", location.href).pathname;          // "/ui/"
 const THEMES = new URL("../../themes/", location.href).pathname;  // "/themes/" (repo root served)
-let theme = params.get("theme") || "ice-dark";
+let theme = params.get("theme") || "ice-light";
 
 // ---- Fake data ---------------------------------------------------------------------
 const fav = (bg, ch, fg = "#fff") => "data:image/svg+xml," + encodeURIComponent(
@@ -385,7 +385,7 @@ function panel() {
   btn("wc side", () => handle("config.set", { key: "ui.window_controls", value: { right: "left", left: "none", none: "right" }[S.config.ui.window_controls] }));
   btn("slow-mo", () => handle("config.set", { key: "ui.animation_speed", value: S.config.ui.animation_speed === 1 ? 4 : 1 }));
   btn("reduce motion", () => handle("config.set", { key: "ui.reduce_motion", value: !S.config.ui.reduce_motion }));
-  for (const t of ["ice-dark", "ice-light", "midnight", "oled", "frost", "sakura", "dusk"]) btn(t, () => setTheme(t));
+  for (const t of ["ice-light", "ice", "midnight", "oled", "frost", "sakura", "dusk"]) btn(t, () => setTheme(t));
 }
 
 (async () => {

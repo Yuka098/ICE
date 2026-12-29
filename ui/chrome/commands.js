@@ -32,7 +32,7 @@ const COMMANDS = [
   ["toggle-density", "Toggle compact density", "layout"],
   ["reload-theme", "Reload theme and user.css", "sparkles"],
   ["devtools", "Developer tools", "command"],
-  ["quit", "Quit ICE", "power"],
+  ["quit", "Quit ICE Browser", "power"],
 ];
 
 const PALETTE_KEEP_MS = 45_000;
@@ -164,7 +164,7 @@ export class Commands {
       { id: "settings", label: "Settings", icon: "settings", shortcut: shortcut("settings") },
       { id: "devtools", label: "Developer tools", icon: "command", shortcut: shortcut("devtools") },
       { type: "separator" },
-      { id: "quit", label: "Quit ICE", icon: "power", shortcut: shortcut("quit") },
+      { id: "quit", label: "Quit ICE Browser", icon: "power", shortcut: shortcut("quit") },
     ];
     this.showMenu("app", items, { x: btn.right - 272, y: btn.bottom + 4 });
   }

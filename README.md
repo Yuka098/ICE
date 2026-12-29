@@ -30,7 +30,7 @@ scripts/run.sh --release  # оптимизированная сборка
 - **Compact mode** (`Ctrl+Alt+C`). Интерфейс прячется и выезжает поверх страницы при наведении на верхний край.
 - **Цвет сайта.** Тулбар подкрашивается цветом `theme-color` активной страницы.
 - **Прочее:** поиск по странице, split view (`Ctrl+Alt+V/H/U`), загрузки, запросы разрешений, восстановление сессии, `Ctrl+Shift+T`.
-- **Темы:** 7 встроенных (ICE Dark/Light, Midnight, Frost, Dusk, Sakura, OLED) и свои в `~/.config/ice/themes/*.css`.
+- **Темы:** 6 встроенных (ICE Light, Midnight, Frost, Dusk, Sakura, OLED) и свои в `~/.config/ice/themes/*.css`.
 - **Внутренние страницы:** `ice://settings`, `ice://newtab`, `ice://history`, `ice://downloads`.
 
 ## Кастомизация

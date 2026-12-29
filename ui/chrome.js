@@ -1,4 +1,4 @@
-// ICE chrome entry: owns the tab model, wires Rust events to the UI modules.
+// Ice chrome entry: owns the tab model, wires Rust events to the UI modules.
 import { ice } from "./shared/bridge.js";
 import { hydrateIcons } from "./chrome/icons.js";
 import { root, refreshMotion, safeCall, setKeys } from "./chrome/util.js";

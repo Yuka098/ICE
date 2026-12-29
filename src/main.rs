@@ -1,4 +1,4 @@
-//! ICE — a Chromium (CEF) browser with an HTML chrome.
+﻿//! ICE Browser вЂ” a Chromium (CEF) browser with an HTML interface.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 #[macro_use]
@@ -31,7 +31,7 @@ fn main() {
         match ice_services::Config::load_or_create() {
             Ok(c) => Some(c),
             Err(e) => {
-                eprintln!("[ice] config error, using defaults: {e:#}");
+                eprintln!("[ICE] config error, using defaults: {e:#}");
                 Some(ice_services::Config::default())
             }
         }
@@ -39,7 +39,7 @@ fn main() {
         None
     };
 
-    let mut cef_app = app::ICEApp::new(cfg.as_ref().map(app::EngineFlags::from_config));
+    let mut cef_app = app::IceApp::new(cfg.as_ref().map(app::EngineFlags::from_config));
     let ret = execute_process(Some(args.as_main_args()), Some(&mut cef_app), std::ptr::null_mut());
     if ret >= 0 {
         std::process::exit(ret);
@@ -50,7 +50,7 @@ fn main() {
     state::set_boot_config(cfg);
     if initialize(Some(args.as_main_args()), Some(&settings), Some(&mut cef_app), std::ptr::null_mut()) != 1 {
         // Most likely another ICE instance owns the profile; it got our command line.
-        vlog!(info, "CEF initialize returned 0 (already running?) — exiting");
+        vlog!(info, "CEF initialize returned 0 (already running?) вЂ” exiting");
         return;
     }
     run_message_loop();

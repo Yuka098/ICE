@@ -1,4 +1,4 @@
-//! `config.toml` schema (ARCHITECTURE §5), loading, comment-preserving saving and dotted-key edits.
+//! `config.toml` schema (ARCHITECTURE В§5), loading, comment-preserving saving and dotted-key edits.
 //!
 //! Every field has a serde default, so partial files (or an empty file) are valid. Enumerated
 //! values are kept as strings (same spelling as in TOML/JSON) and checked by [`Config::validate`].
@@ -92,7 +92,7 @@ pub struct Ui {
 impl Default for Ui {
     fn default() -> Self {
         Self {
-            theme: "ice-dark".into(),
+            theme: "ice-light".into(),
             density: "normal".into(),
             accent: "page".into(),
             page_tint_strength: 0.6,
@@ -242,7 +242,7 @@ pub struct Config {
 /// Commented default config written on first run. Must parse to `Config::default()`.
 pub const DEFAULT_TOML: &str = r##"# ICE configuration.
 # Changes are applied live when this file is saved. Missing keys fall back to defaults,
-# so you can delete anything you don't care about. Docs: docs/ARCHITECTURE.md §5.
+# so you can delete anything you don't care about. Docs: docs/ARCHITECTURE.md В§5.
 
 [general]
 startup = "restore"            # restore | newtab | homepage
@@ -261,7 +261,7 @@ google = "https://www.google.com/search?q={q}"
 yandex = "https://yandex.ru/search/?text={q}"
 
 [ui]
-theme = "ice-dark"            # theme id = file stem in ~/.config/ice/themes or built-in
+theme = "ice-light"            # theme id = file stem in ~/.config/ice/themes or built-in
 density = "normal"             # normal | compact
 accent = "page"                # page | theme | "#rrggbb"
 page_tint_strength = 0.6       # 0..1, how much the page color tints the chrome
@@ -760,7 +760,7 @@ mod tests {
     fn partial_file() {
         let c = Config::parse("[ui]\ndensity = \"compact\"\n[keys]\nreload = \"f5\"\nback = [\"alt+left\", \"backspace\"]").unwrap();
         assert_eq!(c.ui.density, "compact");
-        assert_eq!(c.ui.theme, "ice-dark");
+        assert_eq!(c.ui.theme, "ice-light");
         assert_eq!(c.tabs, Tabs::default());
         assert_eq!(c.keys["reload"].accels(), ["f5"]);
         assert_eq!(c.keys["back"].accels(), ["alt+left", "backspace"]);
@@ -921,10 +921,10 @@ mod tests {
         );
         c.general.search_engine = "yandex".into();
         assert_eq!(
-            c.search_url("привет"),
+            c.search_url("\u{043f}\u{0440}\u{0438}\u{0432}\u{0435}\u{0442}"),
             "https://yandex.ru/search/?text=%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82"
         );
-        assert_eq!(Config::default_json()["ui"]["theme"], "ice-dark");
+        assert_eq!(Config::default_json()["ui"]["theme"], "ice-light");
         assert_eq!(c.search_engine_name(), "Yandex");
         let back: Config = serde_json::from_value(c.to_json()).unwrap();
         assert_eq!(back, c);

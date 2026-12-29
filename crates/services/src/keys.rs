@@ -260,7 +260,7 @@ pub const ACTIONS: &[(&str, &str)] = &[
     ("reload-theme", "Reload theme and user.css"),
     ("new-window", "New window"),
     ("close-window", "Close window"),
-    ("quit", "Quit ICE"),
+    ("quit", "Quit ICE Browser"),
     ("escape", "Close popup / cancel"),
 ];
 
