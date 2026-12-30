@@ -191,7 +191,7 @@ ice.on("command", ({ action, args } = {}) => {
 
 function escape() {
   const p = app.popup;
-  if (p.is("suggest")) return app.urlbar.escape();
+  if (app.urlbar.suggestionsOpen) return app.urlbar.escape();
   if (p.open) return p.update({ __cmd: "escape" }); // popup document decides (clear input / close)
   if (app.find.isOpen && document.activeElement === app.find.input) return app.find.close();
   app.urlbar.escape();

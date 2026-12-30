@@ -15,6 +15,7 @@ cef = { version = "=154.5.0", default-features = false, features = ["build-util"
 ice-services = { path = "crates/services" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+ureq = { version = "=3.5.0", default-features = false, features = ["rustls"] }
 anyhow = "1"
 
 [profile.dev.package."*"]

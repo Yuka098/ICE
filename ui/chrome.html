@@ -39,7 +39,7 @@
       <div class="ice-urlbar-field">
         <input class="ice-urlbar-input" id="url-input" type="text" spellcheck="false" autocomplete="off"
                autocapitalize="off" aria-label="Address and search bar" aria-autocomplete="list"
-               aria-haspopup="listbox" placeholder="Search or enter address">
+               aria-haspopup="listbox" aria-controls="url-suggestions" aria-expanded="false" placeholder="Search or enter address">
         <div class="ice-urlbar-display" id="url-display" aria-hidden="true"></div>
       </div>
       <button class="ice-btn ice-urlbar-chip ice-urlbar-zoom" id="url-zoom" hidden aria-label="Reset zoom"></button>
@@ -61,6 +61,11 @@
       </button>
       <button class="ice-btn" id="btn-menu" data-icon="menu" aria-label="Menu" aria-haspopup="menu"></button>
     </div>
+  </div>
+
+  <div class="ice-url-suggestions-anchor" id="url-suggestions-anchor" hidden>
+    <div class="ice-url-suggest" id="url-suggestions"
+         role="listbox" aria-label="Address suggestions"></div>
   </div>
 
   <div class="ice-findbar" id="findbar" hidden>

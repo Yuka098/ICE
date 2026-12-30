@@ -21,6 +21,89 @@ type Res = Result<Value, ApiError>;
 fn bad(msg: impl Into<String>) -> ApiError {
     ApiError(400, msg.into())
 }
+fn encode_query_component(query: &str) -> String {
+    let mut out = String::new();
+
+    for byte in query.bytes() {
+        if byte.is_ascii_alphanumeric()
+            || matches!(byte, b'-' | b'_' | b'.' | b'~')
+        {
+            out.push(byte as char);
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+
+    out
+}
+
+fn remote_search_suggestions(
+    engine: &str,
+    query: &str,
+    limit: usize,
+) -> Vec<String> {
+    let encoded = encode_query_component(query);
+
+    let url = match engine {
+        "google" => format!(
+            "https://suggestqueries.google.com/complete/search?client=firefox&q={encoded}"
+        ),
+        "duckduckgo" => format!(
+            "https://ac.duckduckgo.com/ac/?q={encoded}&type=list"
+        ),
+        _ => return Vec::new(),
+    };
+
+    let config = ureq::Agent::config_builder()
+        .timeout_global(Some(std::time::Duration::from_secs(3)))
+        .build();
+
+    let agent = ureq::Agent::new_with_config(config);
+
+    let mut response = match agent.get(&url).call() {
+        Ok(response) => response,
+        Err(_) => return Vec::new(),
+    };
+
+    let body = match response.body_mut().read_to_string() {
+        Ok(body) => body,
+        Err(_) => return Vec::new(),
+    };
+
+    let value: Value = match serde_json::from_str(&body) {
+        Ok(value) => value,
+        Err(_) => return Vec::new(),
+    };
+
+    let Some(items) = value.get(1).and_then(Value::as_array) else {
+        return Vec::new();
+    };
+
+    let mut result = Vec::new();
+
+    for item in items {
+        let Some(text) = item.as_str() else {
+            continue;
+        };
+
+        let text = text.trim();
+
+        if text.is_empty()
+            || text.eq_ignore_ascii_case(query)
+            || result.iter().any(|v: &String| v.eq_ignore_ascii_case(text))
+        {
+            continue;
+        }
+
+        result.push(text.to_string());
+
+        if result.len() >= limit {
+            break;
+        }
+    }
+
+    result
+}
 
 fn ok() -> Res {
     Ok(json!({}))
@@ -248,19 +331,65 @@ pub fn dispatch(s: &mut AppState, cmd: &str, a: Value, frame_url: &str) -> Res {
         }
 
         // ---- omnibox, history, bookmarks
-        "suggest" => {
+                "suggest" => {
             let q = opt_str(&a, "query").unwrap_or("");
-            let limit = opt_u32(&a, "limit").map(|l| l as usize).unwrap_or(s.cfg.urlbar.max_suggestions);
+            let limit = opt_u32(&a, "limit")
+                .map(|l| l as usize)
+                .unwrap_or(s.cfg.urlbar.max_suggestions);
+
+            let request_id = a.get("requestId").and_then(Value::as_u64);
+            let engine = s.cfg.general.search_engine.clone();
+            let query = q.trim().to_string();
+
+            // Сетевые запросы выполняются отдельно от UI-потока.
+            if let Some(request_id) = request_id
+                && query.chars().count() >= 2
+                && matches!(engine.as_str(), "google" | "duckduckgo")
+            {
+                std::thread::spawn(move || {
+                    let items = remote_search_suggestions(
+                        &engine,
+                        &query,
+                        limit,
+                    );
+
+                    if items.is_empty() {
+                        return;
+                    }
+
+                    post_ui(move || {
+                        crate::state::run(move |s| {
+                            events::to_chrome(
+                                s,
+                                "urlbar:remote-suggestions",
+                                json!({
+                                    "requestId": request_id,
+                                    "query": query,
+                                    "items": items
+                                }),
+                            );
+                        });
+                    });
+                });
+            }
+
+            // Существующие локальные подсказки.
             let open: Vec<omnibox::OpenTab> = s
                 .tabs
                 .tabs
                 .iter()
-                .map(|t| omnibox::OpenTab { id: t.id, url: t.url.clone(), title: t.display_title().to_string() })
+                .map(|t| omnibox::OpenTab {
+                    id: t.id,
+                    url: t.url.clone(),
+                    title: t.display_title().to_string(),
+                })
                 .collect();
+
             let items = match &s.store {
                 Some(store) => omnibox::suggest(q, &open, store, &s.cfg, limit),
                 None => Vec::new(),
             };
+
             Ok(json!({ "items": items }))
         }
         "history.list" => {

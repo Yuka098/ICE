@@ -558,6 +558,7 @@ dependencies = [
  "ice-services",
  "serde",
  "serde_json",
+ "ureq",
  "winresource",
 ]
 

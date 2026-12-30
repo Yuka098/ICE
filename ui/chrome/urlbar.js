@@ -31,18 +31,117 @@ export function isTypedSearch(it, q) {
   return title === q || title.includes(`“${q}”`) || title.includes(`"${q}"`);
 }
 
-export function mergeSuggestions(text, items, cfg, limit) {
+export function mergeSuggestions(text, items, cfg, limit, remoteItems = []) {
   const t = text.trim();
   const out = [typedRow(text, cfg)];
+  const seen = new Set([t.toLowerCase()]);
+
+  // Сначала показываем поисковые подсказки выбранного поисковика.
+  for (const title of remoteItems || []) {
+    const normalized = String(title).trim();
+    const key = normalized.toLowerCase();
+
+    if (!normalized || seen.has(key)) continue;
+
+    seen.add(key);
+    out.push({ type: "search", title: normalized, remote: true });
+
+    if (out.length >= limit) return out;
+  }
+
+  // Затем добавляем локальные подсказки.
   for (const it of items || []) {
     if (isTypedSearch(it, t)) continue;
     if (it.url && (it.url === t || it.url === out[0].url)) continue;
+
+    const key = String(it.title || "").trim().toLowerCase();
+    if (key && seen.has(key)) continue;
+    if (key) seen.add(key);
+
     out.push(it);
     if (out.length >= limit) break;
   }
+
   return out;
 }
 
+const SUGGEST_TYPE_ICON = {
+  tab: "layers", history: "history", bookmark: "star",
+  search: "search", url: "globe", command: "command"
+};
+
+function suggestionMark(text, query) {
+  const s = String(text ?? "");
+  const words = String(query || "").trim().toLowerCase()
+    .split(/\s+/)
+    .filter((w) => w.length > 0 && !/^[>@]/.test(w))
+    .slice(0, 4);
+
+  if (!words.length) return esc(s);
+
+  const lower = s.toLowerCase();
+  const hits = new Array(s.length).fill(false);
+
+  for (const w of words) {
+    let i = lower.indexOf(w);
+    while (i >= 0) {
+      for (let k = i; k < i + w.length; k++) hits[k] = true;
+      i = lower.indexOf(w, i + w.length);
+    }
+  }
+
+  let out = "", on = false;
+  for (let i = 0; i < s.length; i++) {
+    if (hits[i] !== on) {
+      out += on ? "</mark>" : "<mark>";
+      on = hits[i];
+    }
+    out += esc(s[i]);
+  }
+  return on ? out + "</mark>" : out;
+}
+
+function suggestionPrettyUrl(url) {
+  if (!url) return "";
+  return String(url).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+}
+
+function suggestionIcon(item, size = 16) {
+  if (item.favicon) {
+    return `<img src="${esc(item.favicon)}" alt="" width="${size}" height="${size}" draggable="false" data-fb="${esc(SUGGEST_TYPE_ICON[item.type] || "globe")}">`;
+  }
+  return icon(item.icon || SUGGEST_TYPE_ICON[item.type] || "globe", size);
+}
+
+function suggestionBadge(item, selected) {
+  if (item.type === "tab") {
+    return `<span class="ice-row-badge">Switch to tab</span>`;
+  }
+  if (item.type === "command" && item.shortcut) {
+    return `<kbd class="ice-row-kbd">${esc(item.shortcut)}</kbd>`;
+  }
+  if (item.typed && item.badge) {
+    return `<span class="ice-row-badge" data-soft="${selected ? "" : "1"}">${esc(item.badge)}</span>`;
+  }
+  return "";
+}
+
+function suggestionRowHtml(item, index, selectedIndex, query) {
+  const title = item.title || suggestionPrettyUrl(item.url) || "";
+  const selected = index === selectedIndex;
+  const showUrl = item.url && !item.typed &&
+    item.type !== "search" && item.type !== "command";
+
+  return `<div class="ice-row" id="url-suggestion-${index}" role="option"
+    data-i="${index}" data-type="${esc(item.type)}" aria-selected="${selected}">
+    <span class="ice-row-icon">${suggestionIcon(item)}</span>
+    <span class="ice-row-text">
+      <span class="ice-row-title">${suggestionMark(title, query)}</span>
+      ${showUrl ? `<span class="ice-row-url">${suggestionMark(suggestionPrettyUrl(item.url), query)}</span>` : ""}
+    </span>
+    ${suggestionBadge(item, selected)}
+  </div>`;
+}
 /** HTML for the at-rest URL (domain emphasised, the rest dimmed). */
 function prettyHtml(url, full) {
   try {
@@ -77,11 +176,20 @@ export class UrlBar {
     this.star = $("url-star");
     this.zoom = $("url-zoom");
     this.progress = $("url-progress");
+    this.suggestionAnchor = $("url-suggestions-anchor");
+    this.suggestionList = $("url-suggestions");
+    this.suggestionsOpen = false;
     this.editing = false;
     this.text = "";
     this.items = [];
+    this.localItems = [];
+    this.remoteItems = [];
     this.sel = 0;
     this.seq = 0;
+    this.offRemoteSuggestions = this.ice.on(
+  "urlbar:remote-suggestions",
+  (payload) => this.onRemoteSuggestions(payload)
+);
     this.c = {};
     this.bookmarked = new Map();
     this.bind();
@@ -208,20 +316,66 @@ export class UrlBar {
 
   // ---- Suggestions --------------------------------------------------------------------
   request = (text, fromFocus = false) => {
-    const seq = ++this.seq;
-    const q = text;
-    if (!q.trim()) { this.closeSuggestions(); return; }
-    const cfg = this.app.state.config;
-    const limit = cfg?.urlbar?.max_suggestions || 8;
-    this.ice.call("suggest", { query: q.trim(), limit }).catch(() => ({ items: [] })).then((r) => {
+  const seq = ++this.seq;
+  const q = text;
+
+  this.remoteItems = [];
+  this.localItems = [];
+
+  if (!q.trim()) {
+    this.closeSuggestions();
+    return;
+  }
+
+  const cfg = this.app.state.config;
+  const limit = cfg?.urlbar?.max_suggestions || 8;
+
+  this.ice.call("suggest", {
+    query: q.trim(),
+    limit,
+    requestId: seq
+  })
+    .catch(() => ({ items: [] }))
+    .then((r) => {
       if (seq !== this.seq || !this.focused) return;
       if (!fromFocus && !this.editing) return;
-      this.items = mergeSuggestions(q, r?.items, cfg, limit);
+
+      this.localItems = r?.items || [];
+      this.items = mergeSuggestions(
+        q,
+        this.localItems,
+        cfg,
+        limit,
+        this.remoteItems
+      );
+
       this.sel = 0;
       this.showSuggestions();
     });
-  };
+};
+  onRemoteSuggestions(payload) {
+  if (!payload || payload.requestId !== this.seq) return;
+  if (payload.query !== this.input.value.trim()) return;
+  if (!this.focused || !this.editing) return;
 
+  this.remoteItems = Array.isArray(payload.items)
+    ? payload.items
+    : [];
+
+  const cfg = this.app.state.config;
+  const limit = cfg?.urlbar?.max_suggestions || 8;
+
+  this.items = mergeSuggestions(
+    this.input.value,
+    this.localItems,
+    cfg,
+    limit,
+    this.remoteItems
+  );
+
+  this.sel = Math.min(this.sel, this.items.length - 1);
+  this.showSuggestions();
+}
   debounced = (() => {
     let t = 0;
     return (text) => { clearTimeout(t); t = setTimeout(() => this.request(text), SUGGEST_DEBOUNCE); };
@@ -229,45 +383,61 @@ export class UrlBar {
 
   rowH() { return root.dataset.density === "compact" ? 32 : 36; }
 
-  rect() {
-    const r = this.bar.getBoundingClientRect();
-    const n = this.items.length;
-    return { x: r.left - 1, y: r.bottom, w: r.width + 2, h: n * this.rowH() + 11 };
-  }
-
-  payload() {
-    return { items: this.items, selected: this.sel, rowH: this.rowH(), query: this.text || this.input.value };
-  }
-
   showSuggestions() {
-    const popup = this.app.popup;
-    if (!this.items.length) { this.closeSuggestions(); return; }
+    if (!this.items.length) {
+      this.closeSuggestions();
+      return;
+    }
+
+    const chromeRect = $("chrome").getBoundingClientRect();
+    const barRect = this.bar.getBoundingClientRect();
+    const left = Math.max(0, Math.round(barRect.left - chromeRect.left));
+    const width = Math.max(1, Math.round(Math.min(barRect.width, chromeRect.width - left)));
+
+    this.suggestionAnchor.style.setProperty("--ice-suggest-left", `${left}px`);
+    this.suggestionAnchor.style.setProperty("--ice-suggest-width", `${width}px`);
+    this.suggestionList.style.setProperty("--row-h", `${this.rowH()}px`);
+
+    const query = this.text || this.input.value;
+    this.suggestionList.innerHTML = this.items
+      .map((item, index) => suggestionRowHtml(item, index, this.sel, query))
+      .join("");
+
+    this.suggestionAnchor.hidden = false;
+    this.suggestionsOpen = true;
     this.bar.setAttribute("data-open", "");
-    // While open, the popup document fits its own height (popup.resize) after each update.
-    if (popup.is("suggest")) popup.update(this.payload());
-    else popup.show("suggest", this.rect(), this.payload(), this.popupOpts());
+    this.input.setAttribute("aria-expanded", "true");
+    this.input.setAttribute("aria-activedescendant", `url-suggestion-${this.sel}`);
+
+    // The inline list increases the chrome height; Rust reserves that space.
+    void this.app.layout.update();
   }
 
-  popupOpts() {
-    return {
-      owner: "suggest",
-      onPick: (p) => {
-        if (p?.type === "dismiss") { this.closeSuggestions(); return; }
-        const item = this.items[p?.index];
-        if (item) this.commit(item, { newTab: !!(p.newTab || p.alt || p.middle), ctrl: !!p.ctrl });
-      },
-      onHide: () => { this.bar.removeAttribute("data-open"); },
-    };
+  updateSuggestionSelection() {
+    for (const row of this.suggestionList.querySelectorAll(".ice-row")) {
+      const selected = Number(row.dataset.i) === this.sel;
+      row.setAttribute("aria-selected", String(selected));
+    }
+
+    this.input.setAttribute("aria-activedescendant", `url-suggestion-${this.sel}`);
   }
 
   closeSuggestions() {
     this.seq++;
-    this.bar.removeAttribute("data-open");
-    this.app.popup.hide("suggest");
-  }
 
+    const wasOpen = this.suggestionsOpen || !this.suggestionAnchor.hidden;
+
+    this.suggestionsOpen = false;
+    this.bar.removeAttribute("data-open");
+    this.suggestionAnchor.hidden = true;
+    this.suggestionList.replaceChildren();
+    this.input.setAttribute("aria-expanded", "false");
+    this.input.removeAttribute("aria-activedescendant");
+
+    if (wasOpen) void this.app.layout.update();
+  }
   move(delta) {
-    if (!this.app.popup.is("suggest") || !this.items.length) {
+    if (!this.suggestionsOpen || !this.items.length) {
       if (this.input.value.trim()) this.request(this.input.value, true);
       return;
     }
@@ -276,7 +446,7 @@ export class UrlBar {
     const it = this.items[this.sel];
     const base = this.text || this.input.value;
     this.input.value = it.typed ? base : it.type === "search" ? it.title : it.url || it.title;
-    this.app.popup.update(this.payload());
+    this.updateSuggestionSelection();
   }
 
   commit(item, { newTab = false, ctrl = false } = {}) {
@@ -301,6 +471,27 @@ export class UrlBar {
   bind() {
     const inp = this.input;
     let selectOnUp = false;
+
+    this.suggestionList.addEventListener("mousedown", (e) => {
+      const row = e.target.closest(".ice-row");
+      e.preventDefault();
+
+      if (!row) return;
+      const item = this.items[Number(row.dataset.i)];
+      if (!item) return;
+
+      this.commit(item, {
+        newTab: e.button === 1 || e.ctrlKey || e.metaKey || e.altKey,
+        ctrl: e.ctrlKey
+      });
+    });
+
+    this.suggestionList.addEventListener("error", (e) => {
+      const img = e.target;
+      if (img?.tagName === "IMG" && img.dataset.fb) {
+        img.outerHTML = icon(img.dataset.fb, 16);
+      }
+    }, true);
     inp.addEventListener("pointerdown", () => { selectOnUp = !this.focused; });
     inp.addEventListener("mouseup", (e) => {
       if (selectOnUp && inp.selectionStart === inp.selectionEnd) { e.preventDefault(); inp.select(); }
@@ -338,11 +529,11 @@ export class UrlBar {
         case "ArrowDown": e.preventDefault(); this.move(1); break;
         case "ArrowUp": e.preventDefault(); this.move(-1); break;
         case "Tab":
-          if (this.app.popup.is("suggest")) { e.preventDefault(); this.move(e.shiftKey ? -1 : 1); }
+          if (this.suggestionsOpen) { e.preventDefault(); this.move(e.shiftKey ? -1 : 1); }
           break;
         case "Enter": {
           e.preventDefault();
-          const open = this.app.popup.is("suggest");
+          const open = this.suggestionsOpen;
           const item = open ? this.items[this.sel] : null;
           this.commit(item, { newTab: e.altKey, ctrl: e.ctrlKey });
           break;
@@ -365,7 +556,7 @@ export class UrlBar {
 
   /** Returns true if it consumed the escape. */
   escape() {
-    if (this.app.popup.is("suggest") || this.editing) {
+    if (this.suggestionsOpen || this.editing) {
       this.closeSuggestions();
       this.revert();
       if (this.focused) this.input.select();
