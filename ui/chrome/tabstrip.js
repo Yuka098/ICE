@@ -361,16 +361,9 @@ export class TabStrip {
     this.ensureVisible(id);
   }
 
-  /** Called before the model drops a tab that is being closed with the mouse. */
-  prepareMouseClose(id) {
-    const t = this.app.state.tabs.get(id), rec = this.recs.get(id);
-    if (!t || !rec || t.pinned || !this.pointerIn) return;
-    const normal = this.last.normal || [];
-    const isLast = normal[normal.length - 1] === id;
-    if (!this.freeze) this.freeze = { avail: Math.max(this.last.contentW, 0), anchorRight: false };
-    if (isLast) this.freeze.anchorRight = true;
-    else this.freeze.avail = Math.max(0, this.freeze.avail - rec.w - this.m.gap);
-    clearTimeout(this.unfreezeT);
+  /** Mouse close: let remaining tabs reclaim available width immediately. */
+  prepareMouseClose(_id) {
+    this.unfreeze(false);
   }
 
   /** Animate the element of a tab that left the model. */
@@ -541,10 +534,13 @@ export class TabStrip {
       this.layout("none");
     }).observe(s);
 
-    s.addEventListener("pointerenter", () => { this.pointerIn = true; clearTimeout(this.unfreezeT); });
+    s.addEventListener("pointerenter", () => { this.pointerIn = true; });
     s.addEventListener("pointerleave", () => {
       this.pointerIn = false;
-      if (this.freeze) this.unfreezeT = setTimeout(() => this.unfreeze(), UNFREEZE_DELAY);
+      if (this.freeze) {
+        clearTimeout(this.unfreezeT);
+        this.unfreezeT = setTimeout(() => this.unfreeze(), UNFREEZE_DELAY);
+      }
     });
 
     s.addEventListener("pointerdown", (e) => {

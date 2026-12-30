@@ -246,6 +246,13 @@ fn build_window(window: &mut Window) {
     state::run(move |s| {
         s.win = Some(ctx);
         session::restore_startup(s);
+        let popup_bounds = Rect {
+            x: 0,
+            y: 0,
+            width: w.max(1),
+            height: overlay.max(1),
+        };
+        let _ = ensure_popup_view(s, &popup_bounds);
         relayout(s);
         emit_window_state(s);
     });
