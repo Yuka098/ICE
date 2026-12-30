@@ -20,3 +20,8 @@ ICE is a smooth Chromium (CEF 154) browser with horizontal tabs and deep customi
 
 ## Настройка / Customization
 `ice://settings`, `~/.config/ice/config.toml` (Windows: `%APPDATA%\ICE\config.toml`), свои темы и `user.css` — см. README.
+
+## ICE 0.1.4
+
+- Исправлены и добавлены удалённые поисковые подсказки в адресной строке для Google и DuckDuckGo.
+- Fixed remote URL-bar search suggestions for Google and DuckDuckGo.

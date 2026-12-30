@@ -1,7 +1,7 @@
 ; Inno Setup script for ICE. Built by scripts/package-windows.ps1:
-;   iscc /DAppVersion=0.1.3 /DSourceDir=dist\ICE /DOutputDir=dist packaging\windows\ice.iss
+;   iscc /DAppVersion=0.1.4 /DSourceDir=dist\ICE /DOutputDir=dist packaging\windows\ice.iss
 #ifndef AppVersion
-  #define AppVersion "0.1.3"
+  #define AppVersion "0.1.4"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\..\dist\ICE"
