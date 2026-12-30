@@ -46,7 +46,7 @@ function reloadLink(id) {
   next.href = `${base}?t=${Date.now()}`;
   // Swap after load to avoid a flash of unstyled chrome.
   next.addEventListener("load", () => old.remove(), { once: true });
-  next.addEventListener("error", () => old.remove(), { once: true });
+  next.addEventListener("error", () => next.remove(), { once: true });
   old.after(next);
 }
 

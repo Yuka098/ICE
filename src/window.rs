@@ -1,4 +1,4 @@
-﻿//! The browser window: root layout (spacer + content panel), chrome/popup overlays,
+//! The browser window: root layout (spacer + content panel), chrome/popup overlays,
 //! popup surface, split view, page fullscreen, window state, close sequence.
 
 use crate::{
@@ -31,8 +31,8 @@ pub struct WinCtx {
     content_mode: Cell<(Orientation, i32)>,
     pub chrome_view: BrowserView,
     pub chrome_ov: OverlayController,
-    pub popup_view: BrowserView,
-    pub popup_ov: OverlayController,
+    pub popup_view: Option<BrowserView>,
+    pub popup_ov: Option<OverlayController>,
 }
 
 impl WinCtx {
@@ -215,25 +215,22 @@ fn build_window(window: &mut Window) {
     content.set_to_box_layout(Some(&content_layout(Orientation::Vertical, inset)));
 
     let chrome_view = ui_client::create_view(Role::Chrome, CHROME_URL);
-    let popup_view = ui_client::create_view(Role::Popup, POPUP_URL);
-    let (Some(chrome_view), Some(popup_view)) = (chrome_view, popup_view) else {
-        vlog!(error, "failed to create UI browser views");
+    let Some(chrome_view) = chrome_view else {
+        vlog!(error, "failed to create Chrome UI browser view");
         return;
     };
 
     window.show();
 
     let chrome_ov = window.add_overlay_view(Some(&mut View::from(&chrome_view)), DockingMode::CUSTOM, 1);
-    let popup_ov = window.add_overlay_view(Some(&mut View::from(&popup_view)), DockingMode::CUSTOM, 1);
-    let (Some(chrome_ov), Some(popup_ov)) = (chrome_ov, popup_ov) else {
-        vlog!(error, "failed to add overlays");
+    let Some(chrome_ov) = chrome_ov else {
+        vlog!(error, "failed to add Chrome overlay");
         return;
     };
     let w = window.size().width;
     chrome_ov.set_bounds(Some(&Rect { x: 0, y: 0, width: w, height: overlay }));
     chrome_ov.set_visible(1);
-    popup_ov.set_bounds(Some(&Rect { x: 0, y: 0, width: 10, height: 10 }));
-    popup_ov.set_visible(0);
+
 
     let ctx = WinCtx {
         window: window.clone(),
@@ -243,8 +240,8 @@ fn build_window(window: &mut Window) {
         content_mode: Cell::new((Orientation::Vertical, inset)),
         chrome_view,
         chrome_ov,
-        popup_view,
-        popup_ov,
+        popup_view: None,
+        popup_ov: None,
     };
     state::run(move |s| {
         s.win = Some(ctx);
@@ -384,30 +381,88 @@ pub fn toggle_maximize(s: &mut AppState) {
 }
 
 // ---------------------------------------------------------------------------------------------
+fn ensure_popup_view(s: &mut AppState, bounds: &Rect) -> bool {
+    let Some(win) = s.win.as_mut() else { return false };
+
+    if let (Some(_), Some(overlay)) = (&win.popup_view, &win.popup_ov) {
+        overlay.set_bounds(Some(bounds));
+        return true;
+    }
+
+    if win.popup_view.is_some() || win.popup_ov.is_some() {
+        vlog!(error, "inconsistent popup view state");
+        return false;
+    }
+
+    let Some(view) = ui_client::create_view(Role::Popup, POPUP_URL) else {
+        vlog!(error, "failed to create popup UI browser view");
+        return false;
+    };
+
+    let mut child = View::from(&view);
+    let Some(overlay) = win.window.add_overlay_view(
+        Some(&mut child),
+        DockingMode::CUSTOM,
+        1,
+    ) else {
+        vlog!(error, "failed to add popup overlay");
+        return false;
+    };
+
+    overlay.set_bounds(Some(bounds));
+    overlay.set_visible(0);
+
+    win.popup_view = Some(view);
+    win.popup_ov = Some(overlay);
+    true
+}
+
 // Popup overlay
 
 pub fn popup_show(s: &mut AppState, kind: String, rect: Rect, data: Value, focus: bool) {
-    let Some(win) = &s.win else { return };
-    let r = clamp_rect(rect, win.size());
-    win.popup_ov.set_bounds(Some(&r));
-    win.popup_ov.set_visible(1);
+    let Some(size) = s.win.as_ref().map(WinCtx::size) else { return };
+    let r = clamp_rect(rect, size);
+    let chrome_focused = focus
+        && s.win.as_ref().is_some_and(|win| win.chrome_view.has_focus() != 0);
+
     let return_to_chrome = if focus {
-        let chrome_focused = win.chrome_view.has_focus() != 0;
-        win.popup_view.request_focus();
-        if let Some(h) = s.popup_browser.as_ref().and_then(|b| b.host()) {
-            h.set_focus(1);
-        }
         chrome_focused
     } else {
         s.popup.visible && s.popup.return_to_chrome
     };
+
     s.popup = state::PopupState {
         visible: true,
         return_to_chrome,
-        rect: r,
+        rect: r.clone(),
         kind: kind.clone(),
         data: data.clone(),
     };
+
+    if !ensure_popup_view(s, &r) {
+        s.popup.visible = false;
+        events::to_chrome(s, "popup:hidden", json!({}));
+        return;
+    }
+
+    if let Some(win) = s.win.as_ref() {
+        if let Some(overlay) = &win.popup_ov {
+            overlay.set_bounds(Some(&r));
+            overlay.set_visible(1);
+        }
+        if focus {
+            if let Some(view) = &win.popup_view {
+                view.request_focus();
+            }
+        }
+    }
+
+    if focus {
+        if let Some(h) = s.popup_browser.as_ref().and_then(|b| b.host()) {
+            h.set_focus(1);
+        }
+    }
+
     events::to_popup(s, "popup:data", json!({ "kind": kind, "data": data }));
 }
 
@@ -423,7 +478,9 @@ pub fn popup_resize(s: &mut AppState, h: i32) {
     r.height = h.max(1);
     let r = clamp_rect(r, win.size());
     if s.popup.visible {
-        win.popup_ov.set_bounds(Some(&r));
+        if let Some(overlay) = &win.popup_ov {
+            overlay.set_bounds(Some(&r));
+        }
     }
     s.popup.rect = r;
 }
@@ -435,8 +492,10 @@ pub fn popup_hide(s: &mut AppState, notify: bool) {
     }
     s.popup.visible = false;
     let Some(win) = &s.win else { return };
-    let had_focus = win.popup_view.has_focus() != 0;
-    win.popup_ov.set_visible(0);
+    let had_focus = win.popup_view.as_ref().is_some_and(|view| view.has_focus() != 0);
+    if let Some(overlay) = &win.popup_ov {
+        overlay.set_visible(0);
+    }
     if had_focus {
         if s.popup.return_to_chrome {
             focus_chrome(s);

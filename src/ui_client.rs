@@ -2,12 +2,14 @@
 
 use crate::{
     client::open_from,
+    events,
     keys::{self, Source},
     state,
     util::*,
     window::{self, PopupViewDelegate},
 };
 use cef::*;
+use serde_json::json;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
@@ -81,6 +83,9 @@ wrap_client! {
     }
 
     impl Client {
+        fn load_handler(&self) -> Option<LoadHandler> {
+            (self.role == Role::Popup).then(|| UiLoad::new(self.role))
+        }
         fn display_handler(&self) -> Option<DisplayHandler> { Some(UiDisplay::new(self.role)) }
         fn life_span_handler(&self) -> Option<LifeSpanHandler> { Some(UiLifeSpan::new(self.role)) }
         fn keyboard_handler(&self) -> Option<KeyboardHandler> { Some(UiKeys::new(self.role)) }
@@ -90,6 +95,41 @@ wrap_client! {
     }
 }
 
+wrap_load_handler! {
+    struct UiLoad {
+        role: Role,
+    }
+
+    impl LoadHandler {
+        fn on_load_end(
+            &self,
+            _browser: Option<&mut Browser>,
+            frame: Option<&mut Frame>,
+            _http_status_code: i32,
+        ) {
+            if self.role != Role::Popup
+                || !frame.as_ref().is_some_and(|f| f.is_main() != 0)
+            {
+                return;
+            }
+
+            state::run(|s| {
+                if !s.popup.visible {
+                    return;
+                }
+
+                let kind = s.popup.kind.clone();
+                let data = s.popup.data.clone();
+
+                events::to_popup(
+                    s,
+                    "popup:data",
+                    json!({ "kind": kind, "data": data }),
+                );
+            });
+        }
+    }
+}
 wrap_display_handler! {
     struct UiDisplay {
         role: Role,

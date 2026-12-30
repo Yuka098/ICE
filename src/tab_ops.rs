@@ -32,7 +32,7 @@ pub fn new_tab(s: &mut AppState, url: Option<String>, active: bool, index: Optio
     let id = s.tabs.alloc_id();
     let index = index.unwrap_or_else(|| default_index(s));
     let index = s.tabs.insert(Tab::new(id, &url), index);
-    window::ensure_view(s, id);
+    // Background tabs stay model-only until activated; activate() creates their BrowserView.
     if let Some(t) = s.tabs.get(id) {
         events::to_chrome(s, "tabs:created", json!({ "tab": t.to_json(), "index": index, "active": active }));
     }

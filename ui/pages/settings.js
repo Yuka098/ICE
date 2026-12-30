@@ -142,6 +142,7 @@ function textField(o) {
 // Fallback colors for built-in themes when ice://theme/<id>.css is not served.
 const BUILTIN_PREVIEW = {
   "ice-light": ["#f4f8fc", "#ffffff", "#ffffff", "#17283a", "#526b82", "#168fc2", "#f7faff", "light"],
+  "ice": ["#101722", "#151f2d", "#20364d", "#edf7ff", "#b4c8dc", "#75d7ff", "#0c1420", "dark"],
   "midnight": ["#0b0f17", "#10161f", "#18202e", "#e2e8f2", "#94a3b8", "#22d3ee", "#090c13", "dark"],
   "frost": ["#2a2f3a", "#303643", "#3b4252", "#eceff4", "#b8c0cf", "#88c0d0", "#282d37", "dark"],
   "dusk": ["#1a1724", "#201d2d", "#2b2639", "#e7e2f3", "#aaa4bf", "#ebbcba", "#17141f", "dark"],
